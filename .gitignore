@@ -8,5 +8,5 @@ coverage/
 *.log
 .vite/
 .supabase/
+supabase/.branches/
 supabase/.temp/
-
