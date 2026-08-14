@@ -1,0 +1,510 @@
+/* Template Modern: blanco, líneas finas y mucho espacio. */
+
+.modern-site {
+  --modern-bg: #ffffff;
+  --modern-ink: #101112;
+  --modern-muted: #6f7377;
+  --modern-line: #e4e5e7;
+  background: var(--modern-bg);
+  color: var(--modern-ink);
+  font-family: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+  padding-bottom: 4.5rem;
+}
+
+.modern-skip {
+  background: var(--tenant-primary);
+  color: var(--tenant-on-primary);
+  font-weight: 700;
+  left: 0;
+  padding: 0.75rem 1.25rem;
+  position: absolute;
+  top: -100%;
+  z-index: 30;
+}
+.modern-skip:focus {
+  top: 0;
+}
+
+.modern-eyebrow {
+  color: var(--modern-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  margin: 0 0 1rem;
+  text-transform: uppercase;
+}
+
+.modern-header {
+  align-items: center;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--modern-line);
+  display: flex;
+  gap: 2rem;
+  justify-content: space-between;
+  padding: 1.05rem clamp(1.15rem, 5vw, 4rem);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.modern-brand {
+  align-items: center;
+  display: flex;
+  gap: 0.6rem;
+  font-size: 0.98rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+.modern-brand img {
+  height: 2rem;
+  object-fit: contain;
+  width: 2rem;
+}
+.modern-header nav {
+  display: flex;
+  gap: 1.8rem;
+}
+.modern-header nav a {
+  color: var(--modern-muted);
+  font-size: 0.88rem;
+  text-decoration: none;
+}
+.modern-header nav a:hover,
+.modern-header nav a:focus-visible {
+  color: var(--modern-ink);
+}
+.modern-cta {
+  border: 1px solid var(--modern-ink);
+  border-radius: 2rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.6rem 1.3rem;
+  text-decoration: none;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+  white-space: nowrap;
+}
+.modern-cta:hover,
+.modern-cta:focus-visible {
+  background: var(--modern-ink);
+  color: var(--modern-bg);
+}
+
+.modern-hero {
+  align-items: center;
+  display: grid;
+  gap: clamp(2.5rem, 6vw, 5rem);
+  grid-template-columns: 1fr 1fr;
+  margin: 0 auto;
+  max-width: 1180px;
+  padding: clamp(3.5rem, 10vw, 8rem) clamp(1.15rem, 5vw, 4rem);
+}
+.modern-hero h1 {
+  font-size: clamp(2.3rem, 5.2vw, 4rem);
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  line-height: 1.06;
+  margin: 0 0 1.5rem;
+  text-wrap: balance;
+}
+.modern-hero__text {
+  color: var(--modern-muted);
+  font-size: clamp(1rem, 1.5vw, 1.15rem);
+  line-height: 1.75;
+  margin: 0;
+  max-width: 44ch;
+}
+.modern-link {
+  align-items: center;
+  border-bottom: 1px solid var(--modern-ink);
+  display: inline-flex;
+  font-size: 0.95rem;
+  font-weight: 600;
+  gap: 0.45rem;
+  margin-top: 2rem;
+  padding-bottom: 0.3rem;
+  text-decoration: none;
+}
+.modern-link:hover {
+  border-color: var(--tenant-accent-soft);
+  color: var(--tenant-accent-soft);
+}
+.modern-link--small {
+  font-size: 0.85rem;
+  margin-top: 0.9rem;
+}
+.modern-facts {
+  border-top: 1px solid var(--modern-line);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2.5rem;
+  margin: 3rem 0 0;
+  padding-top: 1.5rem;
+}
+.modern-facts dt {
+  color: var(--modern-muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.modern-facts dd {
+  font-size: 1.35rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  margin: 0.3rem 0 0;
+}
+.modern-hero__media img,
+.modern-hero__placeholder {
+  aspect-ratio: 3 / 4;
+  height: auto;
+  object-fit: cover;
+  width: 100%;
+}
+.modern-hero__placeholder {
+  background: linear-gradient(
+    150deg,
+    color-mix(in srgb, var(--tenant-accent) 16%, #f4f4f5),
+    #f4f4f5 62%
+  );
+}
+
+.modern-section {
+  border-top: 1px solid var(--modern-line);
+  margin: 0 auto;
+  max-width: 1180px;
+  padding: clamp(3.5rem, 8vw, 6.5rem) clamp(1.15rem, 5vw, 4rem);
+}
+.modern-section__head {
+  margin-bottom: clamp(2rem, 4vw, 3.5rem);
+  max-width: 46ch;
+}
+.modern-section__head h2 {
+  font-size: clamp(1.6rem, 3.4vw, 2.5rem);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+  margin: 0;
+}
+.modern-section__head > p:last-child:not(.modern-eyebrow) {
+  color: var(--modern-muted);
+  line-height: 1.7;
+  margin: 0.9rem 0 0;
+}
+
+.modern-services {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.modern-services li {
+  align-items: baseline;
+  border-bottom: 1px solid var(--modern-line);
+  display: grid;
+  gap: 0.35rem 2rem;
+  grid-template-columns: 1fr auto auto;
+  padding: 1.6rem 0;
+}
+.modern-services li:first-child {
+  border-top: 1px solid var(--modern-line);
+}
+.modern-services h3 {
+  font-size: 1.12rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  margin: 0;
+}
+.modern-services p {
+  color: var(--modern-muted);
+  font-size: 0.9rem;
+  line-height: 1.6;
+  margin: 0.4rem 0 0;
+  max-width: 52ch;
+}
+.modern-services__duration {
+  color: var(--modern-muted);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+.modern-services__price {
+  font-size: 1.05rem;
+  font-weight: 500;
+  min-width: 6rem;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.modern-about {
+  display: grid;
+  gap: clamp(1.5rem, 4vw, 4rem);
+  grid-template-columns: 1fr 1.4fr;
+}
+.modern-about h2 {
+  font-size: clamp(1.5rem, 3vw, 2.1rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  margin: 0;
+}
+.modern-about p {
+  color: var(--modern-muted);
+  font-size: 1.05rem;
+  line-height: 1.85;
+  margin: 0;
+}
+
+.modern-team {
+  display: grid;
+  gap: clamp(1.5rem, 3.5vw, 2.5rem);
+  grid-template-columns: repeat(auto-fit, minmax(min(13rem, 42vw), 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.modern-team__photo {
+  align-items: center;
+  aspect-ratio: 1;
+  background: #f4f4f5;
+  display: flex;
+  justify-content: center;
+  margin-bottom: 1rem;
+  overflow: hidden;
+}
+.modern-team__photo img {
+  height: 100%;
+  object-fit: cover;
+  width: 100%;
+}
+.modern-team__photo > span {
+  color: var(--modern-muted);
+  font-size: 2.5rem;
+  font-weight: 300;
+}
+.modern-team h3 {
+  font-size: 1.02rem;
+  font-weight: 500;
+  margin: 0;
+}
+.modern-team__role {
+  color: var(--modern-muted);
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  margin: 0.25rem 0 0;
+  text-transform: uppercase;
+}
+.modern-team__bio {
+  color: var(--modern-muted);
+  font-size: 0.88rem;
+  line-height: 1.6;
+  margin: 0.6rem 0 0;
+}
+
+.modern-gallery {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(13rem, 42vw), 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.modern-gallery img {
+  aspect-ratio: 1;
+  object-fit: cover;
+  width: 100%;
+}
+
+.modern-booking {
+  border: 1px solid var(--modern-line);
+  margin: 0 auto;
+  max-width: 48rem;
+  padding: clamp(1.3rem, 4vw, 2.5rem);
+}
+.modern-site .booking-form,
+.modern-site .booking-receipt {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+}
+.modern-site .booking-form input,
+.modern-site .booking-form select,
+.modern-site .booking-form textarea,
+.modern-site .slot {
+  background: #fff;
+  border: 1px solid var(--modern-line);
+  border-radius: 0.4rem;
+}
+.modern-site .slot--selected {
+  background: var(--tenant-primary);
+  border-color: var(--tenant-primary);
+  color: var(--tenant-on-primary);
+}
+.modern-site .button--primary {
+  background: var(--modern-ink);
+  border-color: var(--modern-ink);
+  border-radius: 2rem;
+  color: #fff;
+}
+
+.modern-contact__grid {
+  display: grid;
+  gap: clamp(2rem, 5vw, 4rem);
+  grid-template-columns: 1fr 1fr;
+}
+.modern-hours {
+  margin: 0;
+}
+.modern-hours > div {
+  border-bottom: 1px solid var(--modern-line);
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+  padding: 0.75rem 0;
+}
+.modern-hours dt {
+  color: var(--modern-muted);
+  font-size: 0.9rem;
+}
+.modern-hours dd {
+  font-size: 0.9rem;
+  font-weight: 500;
+  margin: 0;
+  text-align: right;
+}
+.modern-contact__list {
+  display: grid;
+  gap: 1.3rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.modern-contact__list span {
+  color: var(--modern-muted);
+  display: block;
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  margin-bottom: 0.3rem;
+  text-transform: uppercase;
+}
+.modern-contact__list a,
+.modern-contact__list p {
+  font-size: 0.98rem;
+  margin: 0;
+  text-decoration: none;
+}
+.modern-contact__list a:hover {
+  text-decoration: underline;
+}
+.modern-social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.modern-empty {
+  color: var(--modern-muted);
+}
+
+.modern-footer {
+  align-items: center;
+  border-top: 1px solid var(--modern-line);
+  color: var(--modern-muted);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 0.82rem;
+  gap: 1rem;
+  justify-content: space-between;
+  margin: 0 auto;
+  max-width: 1180px;
+  padding: 1.8rem clamp(1.15rem, 5vw, 4rem);
+}
+.modern-footer a {
+  color: var(--modern-muted);
+}
+
+/* Barra de reserva permanente en móvil: el CTA nunca queda fuera de alcance. */
+.modern-sticky-cta {
+  align-items: center;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(10px);
+  border-top: 1px solid var(--modern-line);
+  bottom: 0;
+  display: none;
+  gap: 1rem;
+  justify-content: space-between;
+  left: 0;
+  padding: 0.7rem 1.15rem calc(0.7rem + env(safe-area-inset-bottom));
+  position: fixed;
+  right: 0;
+  z-index: 20;
+}
+.modern-sticky-cta span {
+  font-size: 0.9rem;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.modern-sticky-cta a {
+  background: var(--modern-ink);
+  border-radius: 2rem;
+  color: #fff;
+  font-size: 0.88rem;
+  font-weight: 600;
+  padding: 0.75rem 1.5rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .modern-hero,
+  .modern-about,
+  .modern-contact__grid {
+    grid-template-columns: 1fr;
+  }
+  .modern-hero__media {
+    order: -1;
+  }
+}
+
+@media (max-width: 760px) {
+  .modern-header nav {
+    display: none;
+  }
+  .modern-header .modern-cta {
+    display: none;
+  }
+  .modern-sticky-cta {
+    display: flex;
+  }
+  .modern-services li {
+    grid-template-columns: 1fr auto;
+  }
+  .modern-services__duration {
+    grid-column: 1;
+  }
+  .modern-services__price {
+    grid-column: 2;
+    grid-row: 2;
+    min-width: 0;
+  }
+}
+
+/* Objetivos táctiles: ningún enlace accionable baja de 24px de alto (WCAG 2.5.8). */
+.modern-header nav a {
+  align-items: center;
+  display: inline-flex;
+  min-height: 2.75rem;
+}
+.modern-contact__list a,
+.modern-social a,
+.modern-footer a {
+  align-items: center;
+  display: inline-flex;
+  min-height: 2.5rem;
+}
+.modern-link {
+  min-height: 2.5rem;
+}
