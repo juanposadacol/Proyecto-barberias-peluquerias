@@ -33,10 +33,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 24
+          cache: npm
       - uses: denoland/setup-deno@667a34cdef165d8d2b2e98dde39547c9daac7282 # v2.0.4
         with:
           deno-version: 2.9.5
           cache: true
+      - run: npm ci
       - run: deno fmt --check supabase/functions
       - run: deno check supabase/functions/book-appointment/index.ts
       - run: deno test supabase/functions/_shared/booking_test.ts
