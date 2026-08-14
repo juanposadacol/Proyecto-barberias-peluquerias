@@ -21,6 +21,7 @@
     "supabase:stop": "supabase stop --no-backup",
     "db:lint": "supabase db lint --local --level error",
     "db:test": "supabase test db",
+    "db:test:pg": "node scripts/pg-local-test.mjs",
     "functions:check": "deno check supabase/functions/book-appointment/index.ts",
     "functions:test": "deno test supabase/functions/_shared/booking_test.ts",
     "smoke:local": "node scripts/smoke-local.mjs"

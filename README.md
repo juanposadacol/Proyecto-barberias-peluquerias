@@ -12,7 +12,8 @@ El proyecto es independiente de Plataforma Chorizos. La base de datos, la autent
 - Reserva pública transaccional con idempotencia, exclusión de traslapes y rate limiting.
 - POS transaccional con productos, métodos de pago, snapshots históricos y flujo cita atendida → cobro.
 - Dashboard y reportes PostgreSQL paginados para clientes, ventas, asistencia, retención, servicios, productos, barberos y formas de pago.
-- Templates `urban`, `classic` y `modern` sobre el mismo contrato público.
+- Templates `urban`, `classic` y `modern`: tres diseños independientes sobre un único modelo de vista, el mismo backend y la misma agenda pública.
+- Personalización por barbería desde el panel: marca, colores con contraste garantizado, textos de portada, fotografías, contacto, SEO, dominios y publicación.
 
 ## Desarrollo local
 
@@ -26,10 +27,12 @@ npm run dev:local
 
 Abre `http://localhost:5173`. El comando obtiene de Supabase CLI las credenciales públicas locales en memoria y resuelve el tenant `demo.localhost`; no crea archivos con llaves.
 
-El seed local incluye dos usuarios de demostración con contraseña `LocalDemo!2026`:
+El seed local incluye usuarios de demostración con contraseña `LocalDemo!2026`:
 
-- `admin@demo.localhost`: panel completo de la barbería demo.
+- `admin@demo.localhost`: panel completo de El Patrón Barber Club (`demo.localhost`).
 - `barbero@demo.localhost`: acceso limitado a su agenda.
+- `plataforma@demo.localhost`: administrador de plataforma; puede dar de alta barberías nuevas.
+- `admin@studio.localhost`: administra Cumbre Studio (`studio.localhost`), la segunda barbería demo que sirve para comprobar el aislamiento entre tenants y comparar diseños.
 
 Estas identidades son fixtures locales; `supabase db push` no aplica `supabase/seed.sql` al proyecto remoto.
 
@@ -55,6 +58,10 @@ El análisis de reutilización del POS existente está documentado en
 seguros sin modificar ni compartir infraestructura con Plataforma Chorizos.
 
 Las definiciones autoritativas de métricas, clientes nuevos/recurrentes y atribución por barbero están en [`docs/reporting-definitions.md`](./docs/reporting-definitions.md).
+
+La arquitectura de los tres templates públicos, la personalización por barbería y el flujo de puesta en marcha están documentados en [`docs/templates-y-onboarding.md`](./docs/templates-y-onboarding.md).
+
+Si el entorno no puede ejecutar Docker, `npm run db:test:pg` aplica las migraciones y las pruebas pgTAP contra un PostgreSQL local usando `scripts/local-pg-harness.sql`. Es un respaldo de desarrollo: la validación oficial sigue siendo `npm run db:test`.
 
 ## Supabase remoto
 

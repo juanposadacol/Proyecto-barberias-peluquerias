@@ -6,6 +6,9 @@
 - Backend independiente en Supabase: PostgreSQL, Auth, Row Level Security, Edge Functions y Storage.
 - SaaS multi-tenant: toda fila de negocio debe llevar `barberia_id`; el frontend nunca es la autoridad de aislamiento.
 - Templates públicos `urban`, `classic` y `modern` consumen el mismo contrato de datos.
+- Los templates son sólo presentación: reciben `{ model, tenant, hostname }` y no consultan Supabase. El modelo de vista (`src/features/tenant/siteModel.ts`), el color (`theme.ts`) y el SEO (`seo.ts`) son puros y compartidos; no duplicar esa lógica dentro de un diseño.
+- Cambiar el template de una barbería no puede alterar ningún dato operativo. Usa `set_barberia_template`, nunca un `update` directo de `template_id`.
+- La configuración de una barbería vive en `barberia_settings` y `barberia_media`. No agregar configuraciones por barbería en el código fuente.
 - Plataforma Chorizos es solo una fuente de patrones reutilizables. No modificar su repositorio, base de datos ni contratos.
 
 ## Git e integración
@@ -35,6 +38,7 @@ npm run smoke:local
 - Las pruebas SQL requieren Docker Desktop en ejecución.
 - Ejecutar las validaciones frontend y SQL antes de cada PR.
 - `npm run dev:local` obtiene la URL y llave pública del Supabase CLI sin crear archivos de credenciales.
+- `npm run db:test:pg` es un respaldo para entornos sin Docker: aplica migraciones y pgTAP contra un PostgreSQL local con `scripts/local-pg-harness.sql`. No sustituye a `npm run db:test`.
 - El seed local crea `demo.localhost`; nunca desplegar el seed a un entorno remoto.
 
 ## Supabase y seguridad
@@ -44,6 +48,7 @@ npm run smoke:local
 - Toda tabla tenant-scoped debe tener RLS, índices iniciados por `barberia_id` y relaciones compuestas que impidan referencias cruzadas.
 - Las reservas públicas solo escriben mediante una Edge Function y una función SQL transaccional.
 - Cada cambio de autorización debe probar Barbería A contra Barbería B con usuarios y roles distintos.
+- Toda función usada dentro de un `check` debe ser inmutable y tener `execute` concedido a los roles que escriben en la tabla; de lo contrario el `update` falla en tiempo de ejecución.
 - No borrar ni resetear bases remotas. `supabase db reset` solo se permite contra el entorno local explícito.
 
 ## Despliegue
