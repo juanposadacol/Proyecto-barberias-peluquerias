@@ -1,7 +1,7 @@
 begin;
 
 create extension if not exists pgtap with schema extensions;
-select plan(36);
+select plan(38);
 
 insert into auth.users (
   instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -284,6 +284,51 @@ select throws_ok(
     'no_show', null
   )$$,
   '42501', 'APPOINTMENT_ACCESS_DENIED', 'barbero B no cambia citas de A'
+);
+reset role;
+
+insert into public.appointments (
+  barberia_id, appointment_number, idempotency_key, customer_id, service_id,
+  barber_id, customer_name_snapshot, customer_phone_snapshot, service_name_snapshot,
+  barber_name_snapshot, duration_minutes_snapshot, price_snapshot, starts_at, ends_at,
+  status, public_token_hash
+) values (
+  '20000000-0000-4000-8000-000000000001',
+  'CIT-TZ-LATE',
+  '50000000-0000-4000-8000-000000000099',
+  (select id from public.customers where barberia_id = '20000000-0000-4000-8000-000000000001'),
+  '30000000-0000-4000-8000-000000000001',
+  '40000000-0000-4000-8000-000000000001',
+  'Cliente Compartido',
+  '3001234567',
+  'Corte A',
+  'Barbero A',
+  30,
+  25000,
+  ((select slot_date from test_schedule_context) + time '23:30') at time zone 'America/Bogota',
+  (((select slot_date from test_schedule_context) + 1) + time '00:00') at time zone 'America/Bogota',
+  'attended',
+  repeat('d', 64)
+);
+
+set local role authenticated;
+select set_config('request.jwt.claims', '{"role":"authenticated","sub":"10000000-0000-4000-8000-000000000002"}', true);
+select is(
+  (select count(*) from public.get_agenda_for_date(
+    '20000000-0000-4000-8000-000000000001',
+    (select slot_date from test_schedule_context)
+  )),
+  2::bigint,
+  'la agenda usa la fecha local de la barbería e incluye una cita a las 23:30'
+);
+select set_config('request.jwt.claims', '{"role":"authenticated","sub":"10000000-0000-4000-8000-000000000004"}', true);
+select is(
+  (select count(*) from public.get_agenda_for_date(
+    '20000000-0000-4000-8000-000000000001',
+    (select slot_date from test_schedule_context)
+  )),
+  0::bigint,
+  'RLS mantiene oculta la agenda de A para admin B'
 );
 reset role;
 

@@ -816,7 +816,8 @@ label small,
 }
 .badge--active,
 .badge--confirmed,
-.badge--attended {
+.badge--attended,
+.badge--completed {
   background: #dff2e5;
   color: #267849;
 }
@@ -919,6 +920,170 @@ label small,
 .domain-list small {
   color: #6e776f;
 }
+.pos-layout {
+  align-items: start;
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
+}
+.pos-catalog {
+  min-width: 0;
+}
+.pos-appointment {
+  align-items: center;
+  border-left: 4px solid #c98039;
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: 1fr auto auto;
+  margin-bottom: 1rem;
+}
+.pos-appointment h2,
+.pos-section-title h2,
+.pos-checkout h2 {
+  margin: 0.15rem 0;
+}
+.pos-appointment > div {
+  display: grid;
+  gap: 0.4rem;
+}
+.pos-alert {
+  align-items: center;
+  background: #e9f6ed;
+  border-color: #b9dfc4;
+  color: #276e43;
+  display: flex;
+  gap: 0.8rem;
+  margin-bottom: 1rem;
+}
+.pos-alert > div {
+  display: grid;
+}
+.pos-alert--error {
+  background: #fff0f0;
+  border-color: #efc6c6;
+  color: #962f2f;
+}
+.pos-manual-fields {
+  display: grid;
+  gap: 0.8rem;
+  grid-template-columns: repeat(3, 1fr);
+  margin-bottom: 1.2rem;
+}
+.pos-section-title {
+  align-items: end;
+  display: flex;
+  justify-content: space-between;
+  margin: 1.4rem 0 0.8rem;
+}
+.pos-product-grid {
+  display: grid;
+  gap: 0.7rem;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+}
+.pos-product {
+  display: grid;
+  gap: 0.8rem;
+  grid-template-columns: auto 1fr;
+}
+.pos-product > svg {
+  color: #c98039;
+}
+.pos-product > div:not(.quantity-control) {
+  display: grid;
+}
+.pos-product small {
+  color: #747d76;
+}
+.pos-product > strong,
+.pos-product .quantity-control {
+  grid-column: 1 / -1;
+}
+.pos-product--selected {
+  border-color: #c98039;
+  box-shadow: 0 0 0 2px rgba(201, 128, 57, 0.12);
+}
+.quantity-control {
+  align-items: center;
+  display: grid;
+  grid-template-columns: 38px 1fr 38px;
+  text-align: center;
+}
+.quantity-control button {
+  align-items: center;
+  background: #f0f2ee;
+  border: 0;
+  border-radius: 0.45rem;
+  display: flex;
+  height: 34px;
+  justify-content: center;
+}
+.pos-product-create {
+  grid-template-columns: minmax(0, 1fr) 150px;
+  margin-top: 1rem;
+}
+.pos-product-create > input,
+.pos-product-create > button {
+  min-width: 0;
+}
+.pos-checkout {
+  display: grid;
+  gap: 1rem;
+  position: sticky;
+  top: 84px;
+}
+.pos-checkout__title {
+  align-items: center;
+  display: flex;
+  gap: 0.8rem;
+}
+.pos-checkout__title > svg {
+  color: #c98039;
+}
+.pos-line,
+.pos-totals > span {
+  align-items: center;
+  border-bottom: 1px solid #ecefeb;
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+  padding-bottom: 0.7rem;
+}
+.pos-totals {
+  display: grid;
+  gap: 0.7rem;
+}
+.pos-totals .pos-total {
+  border: 0;
+  font-size: 1.15rem;
+  padding: 0.3rem 0 0;
+}
+.pos-submit {
+  justify-content: center;
+  width: 100%;
+}
+.pos-success {
+  align-items: center;
+  background: #e6f5ea;
+  border-radius: 0.6rem;
+  color: #287245;
+  display: grid;
+  gap: 0.25rem 0.6rem;
+  grid-template-columns: auto 1fr;
+  padding: 0.8rem;
+}
+.pos-success > strong {
+  grid-column: 2;
+}
+.pos-history {
+  margin-top: 2rem;
+}
+.pos-sale-row {
+  grid-template-columns: auto 1fr auto auto auto;
+}
+.pos-empty {
+  grid-column: 1 / -1;
+  min-height: 190px;
+}
 .mobile-only {
   display: none;
 }
@@ -976,6 +1141,18 @@ label small,
   .agenda-card > strong,
   .agenda-actions {
     grid-column: 2 / -1;
+  }
+  .pos-layout {
+    grid-template-columns: 1fr;
+  }
+  .pos-checkout {
+    position: static;
+  }
+  .pos-manual-fields {
+    grid-template-columns: 1fr;
+  }
+  .pos-product-create {
+    grid-template-columns: 1fr 1fr;
   }
 }
 
@@ -1066,6 +1243,20 @@ label small,
   .agenda-card > strong,
   .agenda-actions {
     grid-column: 2;
+  }
+  .pos-appointment {
+    align-items: start;
+    grid-template-columns: 1fr;
+  }
+  .pos-product-create {
+    grid-template-columns: 1fr;
+  }
+  .pos-sale-row {
+    grid-template-columns: auto 1fr auto;
+  }
+  .pos-sale-row > span:not(.badge),
+  .pos-sale-row > .badge {
+    display: none;
   }
 }
 

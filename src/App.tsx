@@ -29,6 +29,9 @@ const BarbersPage = lazy(() =>
 const HoursPage = lazy(() =>
   import('./features/admin/AdminApp').then((module) => ({ default: module.HoursPage })),
 );
+const PosPage = lazy(() =>
+  import('./features/admin/PosPage').then((module) => ({ default: module.PosPage })),
+);
 const SettingsPage = lazy(() =>
   import('./features/admin/AdminApp').then((module) => ({ default: module.SettingsPage })),
 );
@@ -45,6 +48,7 @@ export function App() {
           <Route path="servicios" element={<ServicesPage />} />
           <Route path="barberos" element={<BarbersPage />} />
           <Route path="horarios" element={<HoursPage />} />
+          <Route path="pos" element={<PosPage />} />
           <Route path="configuracion" element={<SettingsPage />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />

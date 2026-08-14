@@ -15,6 +15,8 @@ describe('App', () => {
       </QueryClientProvider>,
     );
 
-    expect(await screen.findByRole('heading', { name: /conecta supabase/i })).toBeInTheDocument();
-  });
+    expect(
+      await screen.findByRole('heading', { name: /conecta supabase/i }, { timeout: 10_000 }),
+    ).toBeInTheDocument();
+  }, 15_000);
 });

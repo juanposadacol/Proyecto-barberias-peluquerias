@@ -51,23 +51,28 @@ const { error: authError } = await adminClient.auth.signInWithPassword({
 });
 if (authError) throw authError;
 
-const [memberships, services, barbers] = await Promise.all([
+const [memberships, services, barbers, products, paymentMethods] = await Promise.all([
   adminClient.from('barberia_memberships').select('barberia_id,role'),
   adminClient.from('services').select('id'),
   adminClient.from('barbers').select('id'),
+  adminClient.from('products').select('id'),
+  adminClient.from('payment_methods').select('id,code'),
 ]);
-const dataError = memberships.error || services.error || barbers.error;
+const dataError =
+  memberships.error || services.error || barbers.error || products.error || paymentMethods.error;
 if (dataError) throw dataError;
 if (
   memberships.data.length !== 2 ||
   !memberships.data.some((membership) => membership.role === 'admin_barberia') ||
   services.data.length !== 3 ||
-  barbers.data.length !== 2
+  barbers.data.length !== 2 ||
+  products.data.length !== 3 ||
+  paymentMethods.data.length !== 6
 ) {
   throw new Error('RLS no devolvió el alcance esperado para el administrador demo');
 }
 
 await adminClient.auth.signOut();
 console.log(
-  `Smoke local OK: tenant público, ${slots.length} slots, ${services.data.length} servicios y ${barbers.data.length} barberos aislados.`,
+  `Smoke local OK: tenant público, ${slots.length} slots, ${services.data.length} servicios, ${barbers.data.length} barberos, ${products.data.length} productos y ${paymentMethods.data.length} métodos de pago aislados.`,
 );
