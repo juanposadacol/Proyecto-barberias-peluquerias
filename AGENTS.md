@@ -26,11 +26,16 @@ npm run build
 npm run supabase:start
 npm run db:lint
 npm run db:test
+npm run functions:check
+npm run functions:test
+npm run smoke:local
 ```
 
-- Node.js mínimo: 20.19.
+- Node.js mínimo: 22. Deno: 2.9.5.
 - Las pruebas SQL requieren Docker Desktop en ejecución.
 - Ejecutar las validaciones frontend y SQL antes de cada PR.
+- `npm run dev:local` obtiene la URL y llave pública del Supabase CLI sin crear archivos de credenciales.
+- El seed local crea `demo.localhost`; nunca desplegar el seed a un entorno remoto.
 
 ## Supabase y seguridad
 
