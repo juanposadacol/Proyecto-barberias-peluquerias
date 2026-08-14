@@ -114,7 +114,81 @@ if (
   throw new Error('Los reportes locales no coinciden con los snapshots financieros del seed');
 }
 
+// Fase 7: contrato público ampliado, cambio de template y aislamiento entre tenants.
+for (const field of ['content', 'seo', 'branding', 'contact']) {
+  if (!tenant[field]) throw new Error(`El contrato público no expone "${field}"`);
+}
+if (!tenant.content.hero_title || !tenant.seo.title) {
+  throw new Error('El seed demo no configuró la portada ni el SEO del tenant');
+}
+if (!['urban', 'classic', 'modern'].includes(tenant.template.code)) {
+  throw new Error(`Template desconocido: ${tenant.template.code}`);
+}
+
+const { data: otherTenant, error: otherTenantError } = await publicClient.rpc(
+  'resolve_public_barberia',
+  { p_hostname: 'studio.localhost' },
+);
+if (otherTenantError) throw otherTenantError;
+if (!otherTenant || otherTenant.id === tenant.id) {
+  throw new Error('El segundo host demo no resolvió una barbería distinta');
+}
+
+const { data: onboarding, error: onboardingError } = await adminClient.rpc(
+  'get_barberia_onboarding_status',
+  { p_barberia_id: tenant.id },
+);
+if (onboardingError) throw onboardingError;
+if (!onboarding?.ready_to_publish || !onboarding.is_published) {
+  throw new Error('La barbería demo debería estar completa y publicada');
+}
+
+const { error: crossTenantError } = await adminClient.rpc('set_barberia_template', {
+  p_barberia_id: otherTenant.id,
+  p_template_code: 'urban',
+});
+if (!crossTenantError) {
+  throw new Error('Un administrador pudo cambiar el diseño de otra barbería');
+}
+
+const baseline = {
+  services: services.data.length,
+  barbers: barbers.data.length,
+  salesTotal: Number(dashboard.data?.sales_total),
+};
+const originalTemplate = tenant.template.code;
+for (const code of ['classic', 'modern', originalTemplate]) {
+  const { error: templateError } = await adminClient.rpc('set_barberia_template', {
+    p_barberia_id: tenant.id,
+    p_template_code: code,
+  });
+  if (templateError) throw templateError;
+
+  const { data: reloaded, error: reloadError } = await publicClient.rpc('resolve_public_barberia', {
+    p_hostname: 'demo.localhost',
+  });
+  if (reloadError) throw reloadError;
+  if (reloaded?.template?.code !== code) {
+    throw new Error(`El sitio público no adoptó el diseño ${code}`);
+  }
+  if (
+    reloaded.services.length !== baseline.services ||
+    reloaded.barbers.length !== baseline.barbers
+  ) {
+    throw new Error(`Cambiar a ${code} alteró los datos publicados`);
+  }
+}
+
+const { data: dashboardAfter, error: dashboardAfterError } = await adminClient.rpc(
+  'get_dashboard_metrics',
+  { p_barberia_id: tenant.id },
+);
+if (dashboardAfterError) throw dashboardAfterError;
+if (Number(dashboardAfter?.sales_total) !== baseline.salesTotal) {
+  throw new Error('Cambiar de diseño alteró los totales financieros');
+}
+
 await adminClient.auth.signOut();
 console.log(
-  `Smoke local OK: tenant público, ${slots.length} slots, ${services.data.length} servicios, ${barbers.data.length} barberos, ${products.data.length} productos, ${paymentMethods.data.length} métodos de pago y reportes financieros aislados.`,
+  `Smoke local OK: tenant público, ${slots.length} slots, ${services.data.length} servicios, ${barbers.data.length} barberos, ${products.data.length} productos, ${paymentMethods.data.length} métodos de pago, reportes aislados y los tres diseños sobre los mismos datos.`,
 );

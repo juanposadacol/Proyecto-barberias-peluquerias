@@ -23,7 +23,21 @@ const bookingSchema = z.object({
 
 type BookingForm = z.infer<typeof bookingSchema>;
 
-export function BookingPanel({ tenant, hostname }: { tenant: PublicTenant; hostname: string }) {
+export function BookingPanel({
+  tenant,
+  hostname,
+  preselectedBarberId = null,
+  preselectedServiceId = null,
+}: {
+  tenant: PublicTenant;
+  hostname: string;
+  /**
+   * Permite que un template ofrezca "reservar con este barbero" sin duplicar la
+   * agenda. El template debe remontar el panel (`key`) al cambiar la selección.
+   */
+  preselectedBarberId?: string | null;
+  preselectedServiceId?: string | null;
+}) {
   const [selectedSlot, setSelectedSlot] = useState<string>('');
   const [receipt, setReceipt] = useState<{
     appointment_number: string;
@@ -34,8 +48,8 @@ export function BookingPanel({ tenant, hostname }: { tenant: PublicTenant; hostn
   const form = useForm<BookingForm>({
     resolver: zodResolver(bookingSchema),
     defaultValues: {
-      serviceId: '',
-      barberId: '',
+      serviceId: preselectedServiceId ?? '',
+      barberId: preselectedBarberId ?? '',
       date: addDaysInput(1),
       customerName: '',
       customerPhone: '',

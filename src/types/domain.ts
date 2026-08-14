@@ -18,6 +18,30 @@ export interface PublicBarber {
   service_ids: string[];
 }
 
+export type ColorPreset = 'custom' | 'onyx' | 'ember' | 'sand' | 'forest' | 'indigo';
+
+export interface PublicTenantContent {
+  hero_title: string | null;
+  hero_subtitle: string | null;
+  hero_cta_label: string | null;
+  hero_secondary_image_url: string | null;
+  about_title: string | null;
+  about_body: string | null;
+  services_title: string | null;
+  services_subtitle: string | null;
+  team_title: string | null;
+  team_subtitle: string | null;
+  booking_title: string | null;
+  booking_subtitle: string | null;
+}
+
+export interface PublicTenantSeo {
+  title: string | null;
+  description: string | null;
+  og_image_url: string | null;
+  favicon_url: string | null;
+}
+
 export interface PublicTenant {
   id: string;
   slug: string;
@@ -32,7 +56,10 @@ export interface PublicTenant {
     hero_image_url: string | null;
     primary_color: string;
     accent_color: string;
+    color_preset: ColorPreset;
   };
+  content: PublicTenantContent;
+  seo: PublicTenantSeo;
   contact: {
     phone: string | null;
     whatsapp: string | null;
@@ -45,6 +72,9 @@ export interface PublicTenant {
     google_maps_url: string | null;
     instagram_url: string | null;
     facebook_url: string | null;
+    tiktok_url: string | null;
+    youtube_url: string | null;
+    website_url: string | null;
   };
   booking: {
     slot_interval_minutes: number;
@@ -60,6 +90,37 @@ export interface PublicTenant {
     alt: string | null;
     sort_order: number;
   }>;
+}
+
+export interface OnboardingStep {
+  key: string;
+  label: string;
+  required: boolean;
+  done: boolean;
+  route: string;
+}
+
+export interface OnboardingState {
+  barberia_id: string;
+  tenant_status: string;
+  is_published: boolean;
+  onboarding_completed_at: string | null;
+  steps: OnboardingStep[];
+  required_total: number;
+  required_done: number;
+  optional_done: number;
+  ready_to_publish: boolean;
+  pending: string[];
+}
+
+export interface TenantMedia {
+  id: string;
+  barberia_id: string;
+  kind: 'logo' | 'hero' | 'gallery' | 'barber';
+  public_url: string;
+  alt_text: string | null;
+  sort_order: number;
+  is_active: boolean;
 }
 
 export interface AvailableSlot {

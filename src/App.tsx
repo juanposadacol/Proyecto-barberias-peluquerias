@@ -52,7 +52,10 @@ const PosPage = lazy(() =>
   import('./features/admin/PosPage').then((module) => ({ default: module.PosPage })),
 );
 const SettingsPage = lazy(() =>
-  import('./features/admin/AdminApp').then((module) => ({ default: module.SettingsPage })),
+  import('./features/admin/SettingsPage').then((module) => ({ default: module.SettingsPage })),
+);
+const OnboardingPage = lazy(() =>
+  import('./features/admin/OnboardingPage').then((module) => ({ default: module.OnboardingPage })),
 );
 
 export function App() {
@@ -74,6 +77,7 @@ export function App() {
           <Route path="ventas" element={<SalesHistoryPage />} />
           <Route path="ventas/:saleId" element={<SaleDetailPage />} />
           <Route path="configuracion" element={<SettingsPage />} />
+          <Route path="puesta-en-marcha" element={<OnboardingPage />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

@@ -1,0 +1,652 @@
+/* Template Urban: oscuro, fotográfico y de alto contraste. */
+
+.urban-site {
+  --urban-bg: #0d0d0f;
+  --urban-surface: #16161a;
+  --urban-line: rgba(255, 255, 255, 0.12);
+  --urban-text: #f5f4f2;
+  --urban-muted: #a5a3a0;
+  background: var(--urban-bg);
+  color: var(--urban-text);
+  font-family: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+.urban-skip {
+  background: var(--tenant-accent);
+  color: var(--tenant-on-accent);
+  border-radius: 0 0 0.5rem 0;
+  font-weight: 700;
+  left: 0;
+  padding: 0.75rem 1.25rem;
+  position: absolute;
+  top: -100%;
+  z-index: 20;
+}
+.urban-skip:focus {
+  top: 0;
+}
+
+.urban-eyebrow {
+  color: var(--tenant-accent-strong);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.24em;
+  margin: 0 0 0.9rem;
+  text-transform: uppercase;
+}
+
+.urban-header {
+  align-items: center;
+  backdrop-filter: blur(14px);
+  background: rgba(13, 13, 15, 0.82);
+  border-bottom: 1px solid var(--urban-line);
+  display: flex;
+  gap: 1.5rem;
+  justify-content: space-between;
+  padding: 0.9rem clamp(1rem, 4vw, 3.5rem);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.urban-brand {
+  align-items: center;
+  display: flex;
+  gap: 0.7rem;
+  text-decoration: none;
+}
+.urban-brand img {
+  border-radius: 0.5rem;
+  height: 2.75rem;
+  object-fit: contain;
+  width: 2.75rem;
+}
+.urban-brand > span {
+  align-items: center;
+  background: var(--tenant-accent);
+  color: var(--tenant-on-accent);
+  display: flex;
+  font:
+    800 0.8rem/1 Manrope,
+    sans-serif;
+  height: 2.4rem;
+  justify-content: center;
+  width: 2.4rem;
+}
+.urban-brand strong {
+  font:
+    800 1rem/1.1 Manrope,
+    sans-serif;
+  letter-spacing: -0.02em;
+  max-width: 18ch;
+  text-transform: uppercase;
+}
+.urban-header nav {
+  display: flex;
+  gap: 1.6rem;
+}
+.urban-header nav a {
+  color: var(--urban-muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+.urban-header nav a:hover,
+.urban-header nav a:focus-visible {
+  color: var(--urban-text);
+}
+.urban-cta {
+  align-items: center;
+  background: var(--tenant-accent);
+  color: var(--tenant-on-accent);
+  display: inline-flex;
+  font-size: 0.82rem;
+  font-weight: 800;
+  gap: 0.4rem;
+  letter-spacing: 0.06em;
+  padding: 0.7rem 1.15rem;
+  text-decoration: none;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.urban-hero {
+  display: grid;
+  min-height: min(86vh, 780px);
+  position: relative;
+}
+/*
+ * La portada se apila en una sola celda: el texto define la altura y la
+ * fotografía se estira sobre ella. Si la imagen dictara la altura, un archivo
+ * vertical empujaría el titular fuera de la pantalla.
+ */
+.urban-hero__media {
+  align-self: stretch;
+  grid-area: 1 / 1;
+  overflow: hidden;
+  position: relative;
+}
+.urban-hero__media img {
+  height: 100%;
+  inset: 0;
+  object-fit: cover;
+  position: absolute;
+  width: 100%;
+}
+.urban-hero__media::after {
+  background: linear-gradient(
+    to top,
+    var(--urban-bg) 4%,
+    rgba(13, 13, 15, 0.82) 42%,
+    rgba(13, 13, 15, 0.35) 100%
+  );
+  content: '';
+  inset: 0;
+  position: absolute;
+}
+.urban-hero__fallback {
+  align-items: center;
+  background:
+    radial-gradient(
+      circle at 70% 25%,
+      color-mix(in srgb, var(--tenant-accent) 34%, transparent),
+      transparent 58%
+    ),
+    var(--urban-surface);
+  color: var(--tenant-accent-strong);
+  display: flex;
+  height: 100%;
+  justify-content: center;
+}
+.urban-hero__body {
+  align-self: end;
+  grid-area: 1 / 1;
+  margin: 0 auto;
+  max-width: 1240px;
+  padding: clamp(3rem, 9vw, 6rem) clamp(1.15rem, 5vw, 3.5rem);
+  position: relative;
+  width: 100%;
+  z-index: 2;
+}
+.urban-hero__body h1 {
+  font:
+    800 clamp(2.9rem, 9.5vw, 7.5rem)/0.9 Manrope,
+    sans-serif;
+  letter-spacing: -0.05em;
+  margin: 0 0 1.4rem;
+  max-width: 16ch;
+  text-transform: uppercase;
+}
+.urban-hero__text {
+  color: #dedcd9;
+  font-size: clamp(1rem, 1.7vw, 1.2rem);
+  line-height: 1.65;
+  margin: 0;
+  max-width: 54ch;
+}
+.urban-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  margin-top: 2.2rem;
+}
+.urban-button {
+  align-items: center;
+  border: 2px solid transparent;
+  display: inline-flex;
+  font-size: 0.92rem;
+  font-weight: 800;
+  gap: 0.5rem;
+  letter-spacing: 0.05em;
+  min-height: 3.1rem;
+  padding: 0 1.7rem;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: transform 0.18s ease;
+}
+.urban-button:hover {
+  transform: translateY(-2px);
+}
+.urban-button--solid {
+  background: var(--tenant-accent);
+  color: var(--tenant-on-accent);
+}
+.urban-button--ghost {
+  border-color: rgba(255, 255, 255, 0.35);
+  color: var(--urban-text);
+}
+
+.urban-ticker {
+  border-block: 1px solid var(--urban-line);
+  overflow: hidden;
+  padding: 0.85rem 0;
+}
+.urban-ticker__track {
+  animation: urban-scroll 42s linear infinite;
+  display: flex;
+  white-space: nowrap;
+  width: max-content;
+}
+.urban-ticker__track > span {
+  display: flex;
+}
+.urban-ticker__track span span {
+  color: var(--urban-muted);
+  font:
+    700 0.82rem Manrope,
+    sans-serif;
+  letter-spacing: 0.14em;
+  padding-inline: 1.6rem;
+  text-transform: uppercase;
+}
+@keyframes urban-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .urban-ticker__track {
+    animation: none;
+  }
+}
+
+.urban-section {
+  margin: 0 auto;
+  max-width: 1240px;
+  padding: clamp(3.5rem, 8vw, 7rem) clamp(1.15rem, 5vw, 3.5rem);
+}
+.urban-section__head {
+  margin-bottom: clamp(2rem, 4vw, 3.2rem);
+  max-width: 60ch;
+}
+.urban-section__head h2 {
+  font:
+    800 clamp(1.9rem, 4.4vw, 3.4rem)/1 Manrope,
+    sans-serif;
+  letter-spacing: -0.04em;
+  margin: 0;
+  text-transform: uppercase;
+}
+.urban-section__head > p:last-child:not(.urban-eyebrow) {
+  color: var(--urban-muted);
+  font-size: 1.02rem;
+  line-height: 1.6;
+  margin: 0.9rem 0 0;
+}
+
+.urban-services {
+  border-top: 1px solid var(--urban-line);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.urban-services li {
+  align-items: center;
+  border-bottom: 1px solid var(--urban-line);
+  display: grid;
+  gap: 0.4rem 1.5rem;
+  grid-template-columns: auto 1fr auto auto;
+  padding: 1.5rem 0.25rem;
+  transition: background 0.2s ease;
+}
+.urban-services li:hover {
+  background: rgba(255, 255, 255, 0.03);
+}
+.urban-services__index {
+  color: var(--tenant-accent-strong);
+  font:
+    800 0.85rem Manrope,
+    sans-serif;
+}
+.urban-services__body h3 {
+  font:
+    700 clamp(1.15rem, 2.2vw, 1.6rem)/1.2 Manrope,
+    sans-serif;
+  margin: 0;
+}
+.urban-services__body p {
+  color: var(--urban-muted);
+  font-size: 0.92rem;
+  line-height: 1.55;
+  margin: 0.35rem 0 0;
+  max-width: 52ch;
+}
+.urban-services__meta {
+  align-items: center;
+  color: var(--urban-muted);
+  display: inline-flex;
+  font-size: 0.85rem;
+  gap: 0.35rem;
+  white-space: nowrap;
+}
+.urban-services__price {
+  font:
+    800 clamp(1.05rem, 2vw, 1.4rem) Manrope,
+    sans-serif;
+  white-space: nowrap;
+}
+
+.urban-section--team {
+  max-width: none;
+  padding-inline: 0;
+}
+.urban-section--team .urban-section__head {
+  margin-inline: auto;
+  max-width: 1240px;
+  padding-inline: clamp(1.15rem, 5vw, 3.5rem);
+}
+.urban-team {
+  display: flex;
+  gap: 1.1rem;
+  list-style: none;
+  margin: 0;
+  overflow-x: auto;
+  padding: 0.5rem clamp(1.15rem, 5vw, 3.5rem) 1.5rem;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+}
+.urban-team li {
+  background: var(--urban-surface);
+  border: 1px solid var(--urban-line);
+  display: flex;
+  flex: 0 0 min(21rem, 78vw);
+  flex-direction: column;
+  scroll-snap-align: start;
+}
+.urban-team__photo {
+  align-items: center;
+  aspect-ratio: 4 / 5;
+  background: #202024;
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+}
+.urban-team__photo img {
+  height: 100%;
+  object-fit: cover;
+  width: 100%;
+}
+.urban-team__photo > span {
+  color: var(--tenant-accent-strong);
+  font:
+    800 4rem Manrope,
+    sans-serif;
+}
+.urban-team__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 1.3rem;
+}
+.urban-team__body h3 {
+  font:
+    800 1.25rem Manrope,
+    sans-serif;
+  margin: 0;
+  text-transform: uppercase;
+}
+.urban-team__specialty {
+  color: var(--tenant-accent-strong);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin: 0.35rem 0 0;
+  text-transform: uppercase;
+}
+.urban-team__bio {
+  color: var(--urban-muted);
+  font-size: 0.92rem;
+  line-height: 1.55;
+  margin: 0.7rem 0 0;
+}
+.urban-team__cta {
+  align-items: center;
+  color: var(--urban-text);
+  display: inline-flex;
+  font-size: 0.85rem;
+  font-weight: 800;
+  gap: 0.3rem;
+  margin-top: auto;
+  padding-top: 1.1rem;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+.urban-team__cta:hover {
+  color: var(--tenant-accent-strong);
+}
+
+.urban-gallery {
+  display: grid;
+  gap: 0.35rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 45vw), 1fr));
+  padding: 0 0.35rem;
+}
+.urban-gallery figure {
+  margin: 0;
+  overflow: hidden;
+}
+.urban-gallery img {
+  aspect-ratio: 1;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+  width: 100%;
+}
+.urban-gallery img:hover {
+  transform: scale(1.04);
+}
+
+.urban-booking__panel {
+  background: var(--urban-surface);
+  border: 1px solid var(--urban-line);
+  padding: clamp(1.2rem, 3.5vw, 2.4rem);
+}
+.urban-site .booking-form,
+.urban-site .booking-receipt {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  color: var(--urban-text);
+  padding: 0;
+}
+.urban-site .booking-form label,
+.urban-site .slot-picker legend {
+  color: var(--urban-text);
+}
+.urban-site .booking-form input,
+.urban-site .booking-form select,
+.urban-site .booking-form textarea {
+  background: #101013;
+  border: 1px solid var(--urban-line);
+  border-radius: 0;
+  color: var(--urban-text);
+}
+.urban-site .slot {
+  background: #101013;
+  border: 1px solid var(--urban-line);
+  border-radius: 0;
+  color: var(--urban-text);
+}
+.urban-site .slot--selected {
+  background: var(--tenant-accent);
+  border-color: var(--tenant-accent);
+  color: var(--tenant-on-accent);
+}
+.urban-site .slot-picker p {
+  color: var(--urban-muted);
+}
+.urban-site .button--primary {
+  background: var(--tenant-accent);
+  border-color: var(--tenant-accent);
+  border-radius: 0;
+  color: var(--tenant-on-accent);
+  text-transform: uppercase;
+}
+
+.urban-contact {
+  border-top: 1px solid var(--urban-line);
+  display: grid;
+  gap: clamp(2rem, 5vw, 4rem);
+  grid-template-columns: 1.4fr 1fr;
+  margin: 0 auto;
+  max-width: 1240px;
+  padding: clamp(3rem, 7vw, 5.5rem) clamp(1.15rem, 5vw, 3.5rem);
+}
+.urban-contact h2 {
+  font:
+    800 clamp(1.6rem, 3.4vw, 2.6rem)/1.05 Manrope,
+    sans-serif;
+  letter-spacing: -0.03em;
+  margin: 0 0 1rem;
+  text-transform: uppercase;
+}
+.urban-contact__about {
+  color: var(--urban-muted);
+  line-height: 1.7;
+  margin: 0 0 1.6rem;
+  max-width: 56ch;
+}
+.urban-contact__list {
+  display: grid;
+  gap: 0.85rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.urban-contact__list li {
+  align-items: center;
+  display: flex;
+  gap: 0.7rem;
+}
+.urban-contact__list svg {
+  color: var(--tenant-accent-strong);
+  flex-shrink: 0;
+}
+.urban-contact__list a {
+  text-decoration: none;
+}
+.urban-contact__list a:hover {
+  text-decoration: underline;
+}
+.urban-social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  list-style: none;
+  margin: 1.8rem 0 0;
+  padding: 0;
+}
+.urban-social a {
+  border: 1px solid var(--urban-line);
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  padding: 0.55rem 1rem;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+.urban-social a:hover {
+  border-color: var(--tenant-accent);
+  color: var(--tenant-accent-strong);
+}
+.urban-hours h3 {
+  font:
+    800 0.82rem Manrope,
+    sans-serif;
+  letter-spacing: 0.18em;
+  margin: 0 0 1.1rem;
+  text-transform: uppercase;
+}
+.urban-hours dl {
+  border-top: 1px solid var(--urban-line);
+  margin: 0;
+}
+.urban-hours dl > div {
+  border-bottom: 1px solid var(--urban-line);
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+  padding: 0.7rem 0;
+}
+.urban-hours dt {
+  color: var(--urban-muted);
+  font-size: 0.88rem;
+}
+.urban-hours dd {
+  font-size: 0.88rem;
+  font-weight: 700;
+  margin: 0;
+  text-align: right;
+}
+
+.urban-empty {
+  color: var(--urban-muted);
+  font-size: 0.92rem;
+  margin: 1rem 0 0;
+}
+
+.urban-footer {
+  align-items: center;
+  border-top: 1px solid var(--urban-line);
+  color: var(--urban-muted);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 0.8rem;
+  gap: 1rem;
+  justify-content: space-between;
+  padding: 1.5rem clamp(1.15rem, 5vw, 3.5rem);
+}
+.urban-footer a {
+  color: var(--urban-muted);
+}
+
+@media (max-width: 900px) {
+  .urban-contact {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .urban-header {
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+  }
+  .urban-header nav {
+    order: 3;
+    overflow-x: auto;
+    padding-bottom: 0.2rem;
+    width: 100%;
+  }
+  .urban-services li {
+    grid-template-columns: auto 1fr;
+    row-gap: 0.55rem;
+  }
+  .urban-services__meta,
+  .urban-services__price {
+    grid-column: 2;
+  }
+  .urban-services__price {
+    font-size: 1.15rem;
+  }
+}
+
+/* Objetivos táctiles: ningún enlace accionable baja de 24px de alto (WCAG 2.5.8). */
+.urban-header nav a {
+  align-items: center;
+  display: inline-flex;
+  min-height: 2.75rem;
+}
+.urban-contact__list a,
+.urban-team__cta,
+.urban-footer a {
+  align-items: center;
+  display: inline-flex;
+  min-height: 2.5rem;
+}

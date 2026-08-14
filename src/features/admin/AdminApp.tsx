@@ -7,6 +7,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  Rocket,
   Scissors,
   Settings,
   ShoppingCart,
@@ -22,7 +23,13 @@ import { formatMoney, formatTime, localDateInput } from '../../lib/format';
 import { isSupabaseConfigured, supabase } from '../../lib/supabase';
 import type { AdminBarber, AdminService, Appointment, TenantMembership } from '../../types/domain';
 import { useAuth } from '../auth/AuthProvider';
-import { type AdminContextValue, useAdminContext } from './adminContext';
+import {
+  readSelectedBarberia,
+  writeSelectedBarberia,
+  type AdminContextValue,
+  useAdminContext,
+} from './adminContext';
+import { NewBarberiaForm } from './NewBarberiaForm';
 import { PageHeader } from './PageHeader';
 
 const navigation = [
@@ -35,19 +42,29 @@ const navigation = [
   { to: '/admin/servicios', label: 'Servicios', icon: Scissors },
   { to: '/admin/barberos', label: 'Barberos', icon: Users },
   { to: '/admin/horarios', label: 'Horarios', icon: Clock3 },
-  { to: '/admin/configuracion', label: 'Configuración', icon: Settings },
+  { to: '/admin/configuracion', label: 'Configuración', icon: Settings, requiresManage: true },
+  { to: '/admin/puesta-en-marcha', label: 'Puesta en marcha', icon: Rocket, requiresManage: true },
 ];
 
-async function loadMembership(): Promise<TenantMembership | null> {
+async function loadMemberships(): Promise<TenantMembership[]> {
   const { data, error } = await supabase
     .from('barberia_memberships')
     .select('barberia_id, role, barberias!inner(id, name, slug, timezone, currency)')
     .eq('is_active', true)
-    .order('created_at')
-    .limit(1)
+    .order('created_at');
+  if (error) throw error;
+  return (data ?? []) as unknown as TenantMembership[];
+}
+
+async function loadIsPlatformAdmin(userId: string): Promise<boolean> {
+  const { data, error } = await supabase
+    .from('platform_user_roles')
+    .select('role')
+    .eq('profile_id', userId)
+    .eq('role', 'superadmin')
     .maybeSingle();
   if (error) throw error;
-  return data as unknown as TenantMembership | null;
+  return Boolean(data);
 }
 
 export function AdminLoginPage() {
@@ -109,27 +126,54 @@ export function AdminLoginPage() {
 export function AdminLayout() {
   const { user, loading, signOut } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
-  const membershipQuery = useQuery({
-    queryKey: ['admin-membership', user?.id],
-    queryFn: loadMembership,
+  const [selectedId, setSelectedId] = useState<string | null>(() => readSelectedBarberia());
+
+  const membershipsQuery = useQuery({
+    queryKey: ['admin-memberships', user?.id],
+    queryFn: loadMemberships,
+    enabled: Boolean(user),
+  });
+  const platformQuery = useQuery({
+    queryKey: ['admin-platform-role', user?.id],
+    queryFn: () => loadIsPlatformAdmin(user!.id),
     enabled: Boolean(user),
   });
 
   if (loading) return <StatePanel title="Validando acceso…">Un momento.</StatePanel>;
   if (!user) return <Navigate to="/admin/login" replace />;
-  if (membershipQuery.isLoading)
+  if (membershipsQuery.isLoading) {
     return <StatePanel title="Cargando tu barbería…">Un momento.</StatePanel>;
-  if (membershipQuery.isError) {
+  }
+  if (membershipsQuery.isError) {
     return (
       <StatePanel title="No fue posible cargar tu acceso" tone="error">
-        Intenta nuevamente.
+        <p>Revisa tu conexión e inténtalo de nuevo.</p>
+        <button
+          className="button button--primary"
+          type="button"
+          onClick={() => void membershipsQuery.refetch()}
+        >
+          Reintentar
+        </button>
       </StatePanel>
     );
   }
-  if (!membershipQuery.data) {
+
+  const memberships = membershipsQuery.data ?? [];
+  const isPlatformAdmin = platformQuery.data ?? false;
+  const membership = memberships.find((item) => item.barberia_id === selectedId) ?? memberships[0];
+
+  if (!membership) {
     return (
-      <StatePanel title="Sin acceso asignado">
-        <p>Tu usuario no tiene una membresía activa en una barbería.</p>
+      <StatePanel title={isPlatformAdmin ? 'Crea la primera barbería' : 'Sin acceso asignado'}>
+        {isPlatformAdmin ? (
+          <>
+            <p>Tu usuario administra la plataforma pero todavía no hay barberías configuradas.</p>
+            <NewBarberiaForm onCreated={() => void membershipsQuery.refetch()} />
+          </>
+        ) : (
+          <p>Tu usuario no tiene una membresía activa en una barbería.</p>
+        )}
         <button className="button" type="button" onClick={() => void signOut()}>
           Cerrar sesión
         </button>
@@ -138,18 +182,34 @@ export function AdminLayout() {
   }
 
   const context: AdminContextValue = {
-    membership: membershipQuery.data,
-    canManage: ['owner', 'admin_barberia'].includes(membershipQuery.data.role),
+    membership,
+    memberships,
+    canManage: isPlatformAdmin || ['owner', 'admin_barberia'].includes(membership.role),
+    isPlatformAdmin,
+    selectBarberia: (barberiaId: string) => {
+      setSelectedId(barberiaId);
+      writeSelectedBarberia(barberiaId);
+    },
   };
 
   return (
     <div className="admin-shell">
+      {menuOpen && (
+        <button
+          className="admin-scrim mobile-only"
+          type="button"
+          aria-label="Cerrar menú"
+          onClick={() => setMenuOpen(false)}
+        />
+      )}
       <aside className={menuOpen ? 'admin-sidebar admin-sidebar--open' : 'admin-sidebar'}>
         <div className="admin-sidebar__brand">
-          <span className="brand-mark">B</span>
+          <span className="brand-mark" aria-hidden="true">
+            B
+          </span>
           <span>
-            <strong>{context.membership.barberias.name}</strong>
-            <small>{context.membership.role.replace('_', ' ')}</small>
+            <strong>{membership.barberias.name}</strong>
+            <small>{membership.role.replace('_', ' ')}</small>
           </span>
           <button
             className="icon-button mobile-only"
@@ -159,17 +219,32 @@ export function AdminLayout() {
             <X aria-label="Cerrar menú" />
           </button>
         </div>
+        {memberships.length > 1 && (
+          <label className="tenant-switcher">
+            <span>Barbería</span>
+            <select
+              value={membership.barberia_id}
+              onChange={(event) => context.selectBarberia(event.target.value)}
+            >
+              {memberships.map((item) => (
+                <option key={item.barberia_id} value={item.barberia_id}>
+                  {item.barberias.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <nav aria-label="Administración">
           {navigation
             .filter((item) => !item.requiresManage || context.canManage)
             .map(({ to, label, icon: Icon, end }) => (
               <NavLink key={to} end={end} to={to} onClick={() => setMenuOpen(false)}>
-                <Icon size={19} /> {label}
+                <Icon size={19} aria-hidden="true" /> {label}
               </NavLink>
             ))}
         </nav>
         <button className="sidebar-signout" type="button" onClick={() => void signOut()}>
-          <LogOut size={18} /> Cerrar sesión
+          <LogOut size={18} aria-hidden="true" /> Cerrar sesión
         </button>
       </aside>
       <div className="admin-main">
@@ -181,8 +256,14 @@ export function AdminLayout() {
           >
             <Menu aria-label="Abrir menú" />
           </button>
-          <span>{user.email}</span>
-          <a className="button button--small" href="/" target="_blank">
+          <span className="admin-topbar__user">{user.email}</span>
+          <a
+            className="button button--small"
+            href="/"
+            target="_blank"
+            rel="noreferrer"
+            title="Abrir el sitio público en otra pestaña"
+          >
             Ver sitio
           </a>
         </header>
@@ -651,219 +732,6 @@ export function AgendaPage() {
             <p>La agenda se actualizará cuando llegue una reserva.</p>
           </div>
         )}
-      </section>
-    </main>
-  );
-}
-
-type SettingsRow = {
-  tagline: string | null;
-  description: string | null;
-  primary_color: string;
-  accent_color: string;
-  contact_phone: string | null;
-  whatsapp_phone: string | null;
-  email: string | null;
-  address: string | null;
-  city: string | null;
-  department: string | null;
-  is_published: boolean;
-  template_id: string;
-};
-
-export function SettingsPage() {
-  const { membership, canManage } = useAdminContext();
-  const queryClient = useQueryClient();
-  const queryKey = ['tenant-settings', membership.barberia_id];
-  const settings = useQuery({
-    queryKey,
-    queryFn: async () => {
-      const [{ data, error }, templates, domains] = await Promise.all([
-        supabase
-          .from('barberia_settings')
-          .select('*')
-          .eq('barberia_id', membership.barberia_id)
-          .single(),
-        supabase.from('templates').select('id,name,code').eq('is_active', true).order('name'),
-        supabase
-          .from('barberia_domains')
-          .select('hostname,status,is_primary')
-          .eq('barberia_id', membership.barberia_id)
-          .order('is_primary', { ascending: false }),
-      ]);
-      if (error || templates.error || domains.error)
-        throw error || templates.error || domains.error;
-      return {
-        settings: data as SettingsRow,
-        templates: templates.data as Array<{ id: string; name: string; code: string }>,
-        domains: domains.data as Array<{ hostname: string; status: string; is_primary: boolean }>,
-      };
-    },
-  });
-  const save = useMutation({
-    mutationFn: async (form: FormData) => {
-      const { error } = await supabase
-        .from('barberia_settings')
-        .update({
-          tagline: String(form.get('tagline')).trim() || null,
-          description: String(form.get('description')).trim() || null,
-          primary_color: String(form.get('primary_color')),
-          accent_color: String(form.get('accent_color')),
-          contact_phone: String(form.get('contact_phone')).trim() || null,
-          whatsapp_phone: String(form.get('whatsapp_phone')).trim() || null,
-          email: String(form.get('email')).trim() || null,
-          address: String(form.get('address')).trim() || null,
-          city: String(form.get('city')).trim() || null,
-          department: String(form.get('department')).trim() || null,
-          template_id: String(form.get('template_id')),
-          is_published: form.get('is_published') === 'on',
-        })
-        .eq('barberia_id', membership.barberia_id);
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      toast.success('Configuración guardada');
-      void queryClient.invalidateQueries({ queryKey });
-    },
-    onError: (error) => toast.error(error.message),
-  });
-  const data = settings.data;
-
-  return (
-    <main className="admin-page">
-      <PageHeader
-        eyebrow="Marca y publicación"
-        title="Configuración"
-        description="Identidad, contacto, template y dominios de esta barbería."
-      />
-      {data && (
-        <form
-          className="admin-card settings-form"
-          key={JSON.stringify(data.settings)}
-          onSubmit={(event) => {
-            event.preventDefault();
-            save.mutate(new FormData(event.currentTarget));
-          }}
-        >
-          <label className="wide">
-            Frase principal
-            <input
-              name="tagline"
-              defaultValue={data.settings.tagline ?? ''}
-              disabled={!canManage}
-            />
-          </label>
-          <label className="wide">
-            Descripción
-            <textarea
-              name="description"
-              rows={4}
-              defaultValue={data.settings.description ?? ''}
-              disabled={!canManage}
-            />
-          </label>
-          <label>
-            Color principal
-            <input
-              name="primary_color"
-              type="color"
-              defaultValue={data.settings.primary_color}
-              disabled={!canManage}
-            />
-          </label>
-          <label>
-            Color de acento
-            <input
-              name="accent_color"
-              type="color"
-              defaultValue={data.settings.accent_color}
-              disabled={!canManage}
-            />
-          </label>
-          <label>
-            Template
-            <select
-              name="template_id"
-              defaultValue={data.settings.template_id}
-              disabled={!canManage}
-            >
-              {data.templates.map((template) => (
-                <option key={template.id} value={template.id}>
-                  {template.name} · {template.code}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Teléfono
-            <input
-              name="contact_phone"
-              defaultValue={data.settings.contact_phone ?? ''}
-              disabled={!canManage}
-            />
-          </label>
-          <label>
-            WhatsApp
-            <input
-              name="whatsapp_phone"
-              defaultValue={data.settings.whatsapp_phone ?? ''}
-              disabled={!canManage}
-            />
-          </label>
-          <label>
-            Correo
-            <input
-              name="email"
-              type="email"
-              defaultValue={data.settings.email ?? ''}
-              disabled={!canManage}
-            />
-          </label>
-          <label className="wide">
-            Dirección
-            <input
-              name="address"
-              defaultValue={data.settings.address ?? ''}
-              disabled={!canManage}
-            />
-          </label>
-          <label>
-            Ciudad
-            <input name="city" defaultValue={data.settings.city ?? ''} disabled={!canManage} />
-          </label>
-          <label>
-            Departamento
-            <input
-              name="department"
-              defaultValue={data.settings.department ?? ''}
-              disabled={!canManage}
-            />
-          </label>
-          <label className="check-field wide">
-            <input
-              name="is_published"
-              type="checkbox"
-              defaultChecked={data.settings.is_published}
-              disabled={!canManage}
-            />{' '}
-            Sitio público visible
-          </label>
-          {canManage && (
-            <button className="button button--primary" disabled={save.isPending} type="submit">
-              Guardar cambios
-            </button>
-          )}
-        </form>
-      )}
-      <section className="admin-card domain-list">
-        <h2>Dominios</h2>
-        {data?.domains.map((domain) => (
-          <div key={domain.hostname}>
-            <code>{domain.hostname}</code>
-            <span className={`badge badge--${domain.status}`}>{domain.status}</span>
-            {domain.is_primary && <small>Principal</small>}
-          </div>
-        ))}
       </section>
     </main>
   );
