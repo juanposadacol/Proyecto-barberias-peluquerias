@@ -15,7 +15,26 @@ const AdminLoginPage = lazy(() =>
   import('./features/admin/AdminApp').then((module) => ({ default: module.AdminLoginPage })),
 );
 const DashboardPage = lazy(() =>
-  import('./features/admin/AdminApp').then((module) => ({ default: module.DashboardPage })),
+  import('./features/admin/ReportingPages').then((module) => ({ default: module.DashboardPage })),
+);
+const CustomersPage = lazy(() =>
+  import('./features/admin/ReportingPages').then((module) => ({ default: module.CustomersPage })),
+);
+const CustomerDetailPage = lazy(() =>
+  import('./features/admin/ReportingPages').then((module) => ({
+    default: module.CustomerDetailPage,
+  })),
+);
+const ReportsPage = lazy(() =>
+  import('./features/admin/ReportingPages').then((module) => ({ default: module.ReportsPage })),
+);
+const SalesHistoryPage = lazy(() =>
+  import('./features/admin/ReportingPages').then((module) => ({
+    default: module.SalesHistoryPage,
+  })),
+);
+const SaleDetailPage = lazy(() =>
+  import('./features/admin/ReportingPages').then((module) => ({ default: module.SaleDetailPage })),
 );
 const AgendaPage = lazy(() =>
   import('./features/admin/AdminApp').then((module) => ({ default: module.AgendaPage })),
@@ -49,6 +68,11 @@ export function App() {
           <Route path="barberos" element={<BarbersPage />} />
           <Route path="horarios" element={<HoursPage />} />
           <Route path="pos" element={<PosPage />} />
+          <Route path="clientes" element={<CustomersPage />} />
+          <Route path="clientes/:customerId" element={<CustomerDetailPage />} />
+          <Route path="reportes" element={<ReportsPage />} />
+          <Route path="ventas" element={<SalesHistoryPage />} />
+          <Route path="ventas/:saleId" element={<SaleDetailPage />} />
           <Route path="configuracion" element={<SettingsPage />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />

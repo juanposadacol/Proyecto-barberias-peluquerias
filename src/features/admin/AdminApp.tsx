@@ -1,39 +1,42 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   CalendarDays,
+  ChartNoAxesColumn,
   Clock3,
+  ContactRound,
   LayoutDashboard,
   LogOut,
   Menu,
   Scissors,
   Settings,
   ShoppingCart,
+  ReceiptText,
   Users,
   X,
 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
-import { NavLink, Navigate, Outlet, useOutletContext, useSearchParams } from 'react-router-dom';
+import { NavLink, Navigate, Outlet, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { StatePanel } from '../../components/StatePanel';
-import { addDaysInput, formatMoney, formatTime, localDateInput } from '../../lib/format';
+import { formatMoney, formatTime, localDateInput } from '../../lib/format';
 import { isSupabaseConfigured, supabase } from '../../lib/supabase';
 import type { AdminBarber, AdminService, Appointment, TenantMembership } from '../../types/domain';
 import { useAuth } from '../auth/AuthProvider';
+import { type AdminContextValue, useAdminContext } from './adminContext';
+import { PageHeader } from './PageHeader';
 
 const navigation = [
   { to: '/admin', label: 'Resumen', icon: LayoutDashboard, end: true },
   { to: '/admin/agenda', label: 'Agenda', icon: CalendarDays },
   { to: '/admin/pos', label: 'POS', icon: ShoppingCart, requiresManage: true },
+  { to: '/admin/clientes', label: 'Clientes', icon: ContactRound, requiresManage: true },
+  { to: '/admin/ventas', label: 'Ventas', icon: ReceiptText, requiresManage: true },
+  { to: '/admin/reportes', label: 'Reportes', icon: ChartNoAxesColumn, requiresManage: true },
   { to: '/admin/servicios', label: 'Servicios', icon: Scissors },
   { to: '/admin/barberos', label: 'Barberos', icon: Users },
   { to: '/admin/horarios', label: 'Horarios', icon: Clock3 },
   { to: '/admin/configuracion', label: 'Configuración', icon: Settings },
 ];
-
-interface AdminContextValue {
-  membership: TenantMembership;
-  canManage: boolean;
-}
 
 async function loadMembership(): Promise<TenantMembership | null> {
   const { data, error } = await supabase
@@ -186,119 +189,6 @@ export function AdminLayout() {
         <Outlet context={context} />
       </div>
     </div>
-  );
-}
-
-function useAdminContext() {
-  return useOutletContext<AdminContextValue>();
-}
-
-function PageHeader({
-  eyebrow,
-  title,
-  description,
-}: {
-  eyebrow: string;
-  title: string;
-  description: string;
-}) {
-  return (
-    <header className="admin-page__header">
-      <div>
-        <p className="eyebrow">{eyebrow}</p>
-        <h1>{title}</h1>
-        <p>{description}</p>
-      </div>
-    </header>
-  );
-}
-
-export function DashboardPage() {
-  const { membership } = useAdminContext();
-  const tenantId = membership.barberia_id;
-  const today = localDateInput();
-  const tomorrow = addDaysInput(1);
-  const metrics = useQuery({
-    queryKey: ['dashboard', tenantId, today],
-    queryFn: async () => {
-      const [appointments, services, barbers] = await Promise.all([
-        supabase
-          .from('appointments')
-          .select('id,status,price_snapshot', { count: 'exact' })
-          .eq('barberia_id', tenantId)
-          .gte('starts_at', `${today}T00:00:00`)
-          .lt('starts_at', `${tomorrow}T00:00:00`),
-        supabase
-          .from('services')
-          .select('id', { count: 'exact', head: true })
-          .eq('barberia_id', tenantId)
-          .eq('is_active', true),
-        supabase
-          .from('barbers')
-          .select('id', { count: 'exact', head: true })
-          .eq('barberia_id', tenantId)
-          .eq('is_active', true),
-      ]);
-      const error = appointments.error || services.error || barbers.error;
-      if (error) throw error;
-      const rows = (appointments.data ?? []) as Array<{ status: string; price_snapshot: number }>;
-      return {
-        appointments: appointments.count ?? rows.length,
-        confirmed: rows.filter((row) => row.status === 'confirmed').length,
-        projected: rows
-          .filter((row) => !['cancelled', 'no_show'].includes(row.status))
-          .reduce((total, row) => total + Number(row.price_snapshot), 0),
-        services: services.count ?? 0,
-        barbers: barbers.count ?? 0,
-      };
-    },
-  });
-  const data = metrics.data ?? {
-    appointments: 0,
-    confirmed: 0,
-    projected: 0,
-    services: 0,
-    barbers: 0,
-  };
-
-  return (
-    <main className="admin-page">
-      <PageHeader
-        eyebrow="Hoy"
-        title={`Hola, ${membership.barberias.name}`}
-        description="Así se ve la operación de tu barbería."
-      />
-      <section className="metric-grid">
-        <article>
-          <span>Citas de hoy</span>
-          <strong>{data.appointments}</strong>
-          <small>{data.confirmed} confirmadas</small>
-        </article>
-        <article>
-          <span>Ingreso proyectado</span>
-          <strong>{formatMoney(data.projected, membership.barberias.currency)}</strong>
-          <small>Sin cancelaciones</small>
-        </article>
-        <article>
-          <span>Servicios activos</span>
-          <strong>{data.services}</strong>
-          <small>Catálogo publicado</small>
-        </article>
-        <article>
-          <span>Barberos activos</span>
-          <strong>{data.barbers}</strong>
-          <small>Equipo disponible</small>
-        </article>
-      </section>
-      <section className="admin-card admin-empty">
-        <CalendarDays size={36} />
-        <h2>Agenda del día</h2>
-        <p>Consulta, confirma y completa las citas desde la vista de agenda.</p>
-        <NavLink className="button button--primary" to="/admin/agenda">
-          Abrir agenda
-        </NavLink>
-      </section>
-    </main>
   );
 }
 
