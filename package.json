@@ -20,7 +20,8 @@
     "supabase:stop": "supabase stop --no-backup",
     "db:lint": "supabase db lint --local --level error",
     "db:test": "supabase test db",
-    "functions:check": "deno check supabase/functions/book-appointment/index.ts"
+    "functions:check": "deno check supabase/functions/book-appointment/index.ts",
+    "functions:test": "deno test supabase/functions/_shared/booking_test.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "5.4.0",

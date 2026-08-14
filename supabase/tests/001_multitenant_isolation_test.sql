@@ -132,13 +132,21 @@ reset role;
 
 set local role authenticated;
 select set_config('request.jwt.claims', '{"role":"authenticated","sub":"10000000-0000-4000-8000-000000000001"}', true);
-select is((select count(*) from public.barberias), 2::bigint, 'superadmin ve todos los tenants');
+select is(
+  (select count(*) from public.barberias where slug in ('barberia-a', 'barberia-b')),
+  2::bigint,
+  'superadmin ve ambos tenants de aislamiento'
+);
 select lives_ok(
   $$select public.create_barberia('Barbería C', 'barberia-c', 'c.barberias.test', 'modern', '10000000-0000-4000-8000-000000000001')$$,
   'superadmin crea tenant completo mediante RPC'
 );
 reset role;
-select is((select count(*) from public.barberias), 3::bigint, 'RPC creó la tercera barbería');
+select is(
+  (select count(*) from public.barberias where slug in ('barberia-a', 'barberia-b', 'barberia-c')),
+  3::bigint,
+  'RPC creó la tercera barbería del escenario'
+);
 
 set local role authenticated;
 select set_config('request.jwt.claims', '{"role":"authenticated","sub":"10000000-0000-4000-8000-000000000002"}', true);

@@ -23,3 +23,5 @@ site_url = "http://localhost:5173"
 additional_redirect_urls = ["http://localhost:5173/**"]
 enable_signup = true
 
+[functions.book-appointment]
+verify_jwt = false

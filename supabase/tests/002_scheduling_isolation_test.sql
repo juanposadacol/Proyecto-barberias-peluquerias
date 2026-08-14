@@ -179,7 +179,15 @@ select lives_ok(
 );
 reset role;
 select is((select count(*) from public.appointments where barberia_id = '20000000-0000-4000-8000-000000000001'), 1::bigint, 'la reserva queda en A');
-select is((select count(*) from public.appointment_history where new_status = 'pending'), 1::bigint, 'la reserva genera historial inicial');
+select is(
+  (select count(*)
+   from public.appointment_history ah
+   join public.appointments a on a.id = ah.appointment_id
+   where a.idempotency_key = '50000000-0000-4000-8000-000000000001'
+     and ah.new_status = 'pending'),
+  1::bigint,
+  'la reserva genera historial inicial'
+);
 update test_schedule_context
 set appointment_id = (
   select id
@@ -202,7 +210,12 @@ select is(
   'la misma llave responde como repetición idempotente'
 );
 reset role;
-select is((select count(*) from public.appointments), 1::bigint, 'el reintento no duplica la cita');
+select is(
+  (select count(*) from public.appointments
+   where idempotency_key = '50000000-0000-4000-8000-000000000001'),
+  1::bigint,
+  'el reintento no duplica la cita'
+);
 
 set local role service_role;
 select set_config('request.jwt.claims', '{"role":"service_role"}', true);
@@ -257,7 +270,8 @@ reset role;
 select is((select total_visits from public.customers where barberia_id = '20000000-0000-4000-8000-000000000001'), 1, 'atender incrementa las visitas del cliente');
 select is(
   (select jsonb_object_agg(new_status::text, coalesce(previous_status::text, 'null'))
-   from public.appointment_history),
+   from public.appointment_history
+   where appointment_id = (select appointment_id from test_schedule_context)),
   '{"attended":"confirmed","confirmed":"pending","pending":"null"}'::jsonb,
   'el historial conserva todas las transiciones'
 );

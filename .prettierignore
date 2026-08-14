@@ -2,5 +2,5 @@ dist
 coverage
 node_modules
 supabase/.temp
+supabase/functions
 package-lock.json
-
