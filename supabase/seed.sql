@@ -35,6 +35,40 @@ insert into auth.users (
   ),
   (
     '00000000-0000-0000-0000-000000000000',
+    'a0000000-0000-4000-8000-000000000003',
+    'authenticated',
+    'authenticated',
+    'plataforma@demo.localhost',
+    extensions.crypt('LocalDemo!2026', extensions.gen_salt('bf')),
+    now(),
+    '{"provider":"email","providers":["email"]}',
+    '{"full_name":"Administrador de Plataforma"}',
+    now(),
+    now(),
+    '',
+    '',
+    '',
+    ''
+  ),
+  (
+    '00000000-0000-0000-0000-000000000000',
+    'a0000000-0000-4000-8000-000000000004',
+    'authenticated',
+    'authenticated',
+    'admin@studio.localhost',
+    extensions.crypt('LocalDemo!2026', extensions.gen_salt('bf')),
+    now(),
+    '{"provider":"email","providers":["email"]}',
+    '{"full_name":"Administradora Studio"}',
+    now(),
+    now(),
+    '',
+    '',
+    '',
+    ''
+  ),
+  (
+    '00000000-0000-0000-0000-000000000000',
     'a0000000-0000-4000-8000-000000000002',
     'authenticated',
     'authenticated',
@@ -84,6 +118,18 @@ insert into public.barberia_settings (
   city,
   department,
   instagram_url,
+  logo_url,
+  hero_image_url,
+  hero_title,
+  hero_subtitle,
+  hero_cta_label,
+  about_title,
+  about_body,
+  services_subtitle,
+  team_subtitle,
+  booking_subtitle,
+  seo_title,
+  seo_description,
   is_published,
   slot_interval_minutes,
   booking_horizon_days,
@@ -102,6 +148,18 @@ insert into public.barberia_settings (
   'Bogotá',
   'Cundinamarca',
   'https://instagram.com/',
+  'https://picsum.photos/seed/patron-logo/200/200',
+  'https://picsum.photos/seed/patron-hero/1600/1000',
+  'Tu mejor versión empieza en la silla',
+  'Barbería de barrio con estándar de estudio: asesoría, precisión y acabado impecable.',
+  'Reservar cita',
+  'Sobre El Patrón',
+  'Abrimos para hacer del corte un ritual. Trabajamos con cita previa para que nadie espere de pie y cada cliente tenga el tiempo que su cabeza merece.',
+  'Precios claros, sin sorpresas al pagar.',
+  'Elige con quién quieres sentarte.',
+  'Disponibilidad real en tiempo real, sin llamadas ni filas.',
+  'El Patrón Barber Club · Barbería en Bogotá',
+  'Reserva en línea tu corte o arreglo de barba en El Patrón Barber Club, Bogotá. Agenda disponible todos los días.',
   true,
   30,
   60,
@@ -222,3 +280,144 @@ insert into public.sale_payments (
   ('b0000000-0000-4000-8000-000000000001', 'f4000000-0000-4000-8000-000000000001', (select id from public.payment_methods where barberia_id = 'b0000000-0000-4000-8000-000000000001' and code = 'nequi'), 'Nequi', 52000, 'a0000000-0000-4000-8000-000000000001', (current_date + time '09:35') at time zone 'America/Bogota'),
   ('b0000000-0000-4000-8000-000000000001', 'f4000000-0000-4000-8000-000000000002', (select id from public.payment_methods where barberia_id = 'b0000000-0000-4000-8000-000000000001' and code = 'efectivo'), 'Efectivo', 50000, 'a0000000-0000-4000-8000-000000000001', ((current_date - 1) + time '12:05') at time zone 'America/Bogota'),
   ('b0000000-0000-4000-8000-000000000001', 'f4000000-0000-4000-8000-000000000003', (select id from public.payment_methods where barberia_id = 'b0000000-0000-4000-8000-000000000001' and code = 'tarjeta'), 'Tarjeta', 50000, 'a0000000-0000-4000-8000-000000000001', ((current_date - 35) + time '10:05') at time zone 'America/Bogota');
+
+-- Fase 7: administrador de plataforma local, fotografías y una segunda barbería
+-- con su propio administrador para validar aislamiento y comparar diseños.
+
+insert into public.platform_user_roles (profile_id, role)
+values ('a0000000-0000-4000-8000-000000000003', 'superadmin');
+
+update public.barbers
+set photo_url = case
+  when id = 'd0000000-0000-4000-8000-000000000001'
+    then 'https://picsum.photos/seed/mateo-rios/600/750'
+  else 'https://picsum.photos/seed/samuel-leon/600/750'
+end
+where barberia_id = 'b0000000-0000-4000-8000-000000000001';
+
+insert into public.barberia_media (barberia_id, kind, public_url, alt_text, sort_order)
+values
+  ('b0000000-0000-4000-8000-000000000001', 'gallery', 'https://picsum.photos/seed/patron-1/900/900', 'Degradado con acabado mate', 1),
+  ('b0000000-0000-4000-8000-000000000001', 'gallery', 'https://picsum.photos/seed/patron-2/900/900', 'Perfilado de barba con toalla caliente', 2),
+  ('b0000000-0000-4000-8000-000000000001', 'gallery', 'https://picsum.photos/seed/patron-3/900/900', 'Detalle de la silla principal', 3),
+  ('b0000000-0000-4000-8000-000000000001', 'gallery', 'https://picsum.photos/seed/patron-4/900/900', 'Fachada de la barbería', 4);
+
+insert into public.barberias (
+  id, slug, name, timezone, currency, status, plan_id, created_by
+) values (
+  'b0000000-0000-4000-8000-000000000002',
+  'cumbre-studio-demo',
+  'Cumbre Studio',
+  'America/Bogota',
+  'COP',
+  'active',
+  (select id from public.plans where code = 'starter'),
+  'a0000000-0000-4000-8000-000000000003'
+);
+
+insert into public.barberia_memberships (barberia_id, profile_id, role, assigned_by)
+values (
+  'b0000000-0000-4000-8000-000000000002',
+  'a0000000-0000-4000-8000-000000000004',
+  'admin_barberia',
+  'a0000000-0000-4000-8000-000000000003'
+);
+
+insert into public.barberia_settings (
+  barberia_id,
+  template_id,
+  tagline,
+  description,
+  color_preset,
+  primary_color,
+  accent_color,
+  contact_phone,
+  whatsapp_phone,
+  email,
+  address,
+  city,
+  department,
+  logo_url,
+  hero_image_url,
+  hero_title,
+  hero_subtitle,
+  about_title,
+  about_body,
+  seo_title,
+  seo_description,
+  is_published,
+  slot_interval_minutes,
+  booking_horizon_days,
+  minimum_notice_minutes
+) values (
+  'b0000000-0000-4000-8000-000000000002',
+  (select id from public.templates where code = 'classic'),
+  'Oficio, calma y buena conversación.',
+  'Peluquería de barrio con atención personalizada y trato de siempre.',
+  'sand',
+  '#3f3025',
+  '#b4763a',
+  '+57 301 555 0202',
+  '+57 301 555 0202',
+  'hola@studio.localhost',
+  'Calle 45 # 12-08',
+  'Medellín',
+  'Antioquia',
+  'https://picsum.photos/seed/cumbre-logo/200/200',
+  'https://picsum.photos/seed/cumbre-hero/1600/1000',
+  'El oficio de siempre, hecho bien',
+  'Cortes clásicos, afeitado a navaja y el tiempo que cada cliente merece.',
+  'Nuestra casa',
+  'Llevamos el oficio como se aprendió: con paciencia, buena tijera y una conversación honesta mientras trabajamos.',
+  'Cumbre Studio · Peluquería en Medellín',
+  'Reserva tu corte o afeitado clásico en Cumbre Studio, Medellín. Agenda en línea disponible.',
+  true,
+  30,
+  45,
+  0
+);
+
+insert into public.barberia_domains (
+  barberia_id, hostname, kind, status, is_primary, verified_at
+) values (
+  'b0000000-0000-4000-8000-000000000002',
+  'studio.localhost',
+  'subdomain',
+  'active',
+  true,
+  now()
+);
+
+insert into public.services (
+  id, barberia_id, slug, name, description, price, duration_minutes, sort_order, created_by
+) values
+  ('c0000000-0000-4000-8000-000000000101', 'b0000000-0000-4000-8000-000000000002', 'corte-caballero', 'Corte caballero', 'Corte a tijera con acabado clásico.', 28000, 30, 1, 'a0000000-0000-4000-8000-000000000004'),
+  ('c0000000-0000-4000-8000-000000000102', 'b0000000-0000-4000-8000-000000000002', 'afeitado-navaja', 'Afeitado a navaja', 'Ritual completo con toalla caliente.', 32000, 45, 2, 'a0000000-0000-4000-8000-000000000004');
+
+insert into public.barbers (
+  id, barberia_id, profile_id, name, specialty, bio, photo_url, sort_order, created_by
+) values
+  ('d0000000-0000-4000-8000-000000000101', 'b0000000-0000-4000-8000-000000000002', null, 'Elena Cárdenas', 'Corte clásico a tijera', 'Veinte años de oficio y mano firme.', 'https://picsum.photos/seed/elena-cardenas/600/750', 1, 'a0000000-0000-4000-8000-000000000004');
+
+insert into public.barber_services (barberia_id, barber_id, service_id)
+values
+  ('b0000000-0000-4000-8000-000000000002', 'd0000000-0000-4000-8000-000000000101', 'c0000000-0000-4000-8000-000000000101'),
+  ('b0000000-0000-4000-8000-000000000002', 'd0000000-0000-4000-8000-000000000101', 'c0000000-0000-4000-8000-000000000102');
+
+insert into public.business_hours (barberia_id, weekday, opens_at, closes_at)
+select 'b0000000-0000-4000-8000-000000000002', weekday, time '08:00', time '18:00'
+from generate_series(1, 6) as weekday;
+
+insert into public.barber_hours (barberia_id, barber_id, weekday, starts_at, ends_at)
+select
+  'b0000000-0000-4000-8000-000000000002',
+  'd0000000-0000-4000-8000-000000000101',
+  weekday,
+  time '08:00',
+  time '18:00'
+from generate_series(1, 6) as weekday;
+
+insert into public.barberia_media (barberia_id, kind, public_url, alt_text, sort_order)
+values
+  ('b0000000-0000-4000-8000-000000000002', 'gallery', 'https://picsum.photos/seed/cumbre-1/900/900', 'Corte clásico terminado', 1),
+  ('b0000000-0000-4000-8000-000000000002', 'gallery', 'https://picsum.photos/seed/cumbre-2/900/900', 'Herramientas del oficio', 2);
