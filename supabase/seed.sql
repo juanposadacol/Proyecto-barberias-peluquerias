@@ -167,3 +167,10 @@ from unnest(array[
   'd0000000-0000-4000-8000-000000000002'::uuid
 ]) as barber(barber_id)
 cross join generate_series(0, 6) as weekday;
+
+insert into public.products (
+  id, barberia_id, sku, name, description, price, sort_order, created_by
+) values
+  ('e0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000001', 'CERA-MATE', 'Cera efecto mate', 'Fijación media y acabado natural.', 22000, 1, 'a0000000-0000-4000-8000-000000000001'),
+  ('e0000000-0000-4000-8000-000000000002', 'b0000000-0000-4000-8000-000000000001', 'ACEITE-BARBA', 'Aceite para barba', 'Hidratación y aroma amaderado.', 28000, 2, 'a0000000-0000-4000-8000-000000000001'),
+  ('e0000000-0000-4000-8000-000000000003', 'b0000000-0000-4000-8000-000000000001', 'SHAMPOO', 'Shampoo profesional', 'Limpieza suave para uso diario.', 32000, 3, 'a0000000-0000-4000-8000-000000000001');

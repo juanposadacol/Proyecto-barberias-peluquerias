@@ -1,6 +1,6 @@
 # Proyecto Barberías y Peluquerías
 
-SaaS multi-tenant para barberías de barrio en Colombia. Incluye sitio público configurable, tres templates, reservas en tiempo real y panel para servicios, barberos, horarios, agenda y configuración.
+SaaS multi-tenant para barberías de barrio en Colombia. Incluye sitio público configurable, tres templates, reservas en tiempo real y panel para servicios, barberos, horarios, agenda, configuración y punto de venta.
 
 El proyecto es independiente de Plataforma Chorizos. La base de datos, la autenticación y los despliegues de Chorizos no se comparten ni se modifican.
 
@@ -10,6 +10,7 @@ El proyecto es independiente de Plataforma Chorizos. La base de datos, la autent
 - Supabase independiente con PostgreSQL, Auth, RLS y Edge Functions.
 - Aislamiento por `barberia_id`, relaciones compuestas y políticas por membresía.
 - Reserva pública transaccional con idempotencia, exclusión de traslapes y rate limiting.
+- POS transaccional con productos, métodos de pago, snapshots históricos y flujo cita atendida → cobro.
 - Templates `urban`, `classic` y `modern` sobre el mismo contrato público.
 
 ## Desarrollo local
@@ -46,7 +47,11 @@ npm run functions:test
 npm run smoke:local
 ```
 
-Las pruebas pgTAP crean Barbería A y Barbería B dentro de transacciones que terminan en rollback. Cubren RLS, membresías, roles, relaciones cruzadas, clientes, slots, reservas, idempotencia y transiciones de agenda.
+Las pruebas pgTAP crean Barbería A y Barbería B dentro de transacciones que terminan en rollback. Cubren RLS, membresías, roles, relaciones cruzadas, clientes, slots, reservas, idempotencia, transiciones de agenda, ventas, items y pagos.
+
+El análisis de reutilización del POS existente está documentado en
+[`docs/pos-reuse-audit.md`](./docs/pos-reuse-audit.md). El POS de Barberías conserva sus patrones
+seguros sin modificar ni compartir infraestructura con Plataforma Chorizos.
 
 ## Supabase remoto
 

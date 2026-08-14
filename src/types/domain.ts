@@ -98,7 +98,11 @@ export interface AdminBarber extends Omit<PublicBarber, 'service_ids'> {
 
 export interface Appointment {
   id: string;
+  barberia_id: string;
   appointment_number: string;
+  customer_id: string;
+  service_id: string;
+  barber_id: string;
   customer_name_snapshot: string;
   customer_phone_snapshot: string;
   service_name_snapshot: string;

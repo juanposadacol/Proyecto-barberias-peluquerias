@@ -7,11 +7,12 @@ import {
   Menu,
   Scissors,
   Settings,
+  ShoppingCart,
   Users,
   X,
 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
-import { NavLink, Navigate, Outlet, useOutletContext } from 'react-router-dom';
+import { NavLink, Navigate, Outlet, useOutletContext, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { StatePanel } from '../../components/StatePanel';
 import { addDaysInput, formatMoney, formatTime, localDateInput } from '../../lib/format';
@@ -22,6 +23,7 @@ import { useAuth } from '../auth/AuthProvider';
 const navigation = [
   { to: '/admin', label: 'Resumen', icon: LayoutDashboard, end: true },
   { to: '/admin/agenda', label: 'Agenda', icon: CalendarDays },
+  { to: '/admin/pos', label: 'POS', icon: ShoppingCart, requiresManage: true },
   { to: '/admin/servicios', label: 'Servicios', icon: Scissors },
   { to: '/admin/barberos', label: 'Barberos', icon: Users },
   { to: '/admin/horarios', label: 'Horarios', icon: Clock3 },
@@ -155,11 +157,13 @@ export function AdminLayout() {
           </button>
         </div>
         <nav aria-label="Administración">
-          {navigation.map(({ to, label, icon: Icon, end }) => (
-            <NavLink key={to} end={end} to={to} onClick={() => setMenuOpen(false)}>
-              <Icon size={19} /> {label}
-            </NavLink>
-          ))}
+          {navigation
+            .filter((item) => !item.requiresManage || context.canManage)
+            .map(({ to, label, icon: Icon, end }) => (
+              <NavLink key={to} end={end} to={to} onClick={() => setMenuOpen(false)}>
+                <Icon size={19} /> {label}
+              </NavLink>
+            ))}
         </nav>
         <button className="sidebar-signout" type="button" onClick={() => void signOut()}>
           <LogOut size={18} /> Cerrar sesión
@@ -647,21 +651,20 @@ export function HoursPage() {
 }
 
 export function AgendaPage() {
-  const { membership } = useAdminContext();
-  const [date, setDate] = useState(localDateInput());
+  const { membership, canManage } = useAdminContext();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedDate = searchParams.get('date');
+  const date =
+    requestedDate && /^\d{4}-\d{2}-\d{2}$/.test(requestedDate) ? requestedDate : localDateInput();
   const queryClient = useQueryClient();
   const queryKey = ['agenda', membership.barberia_id, date];
-  const nextDate = localDateInput(new Date(new Date(`${date}T12:00:00`).getTime() + 86_400_000));
   const appointments = useQuery({
     queryKey,
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('appointments')
-        .select('*')
-        .eq('barberia_id', membership.barberia_id)
-        .gte('starts_at', `${date}T00:00:00`)
-        .lt('starts_at', `${nextDate}T00:00:00`)
-        .order('starts_at');
+      const { data, error } = await supabase.rpc('get_agenda_for_date', {
+        p_barberia_id: membership.barberia_id,
+        p_date: date,
+      });
       if (error) throw error;
       return data as Appointment[];
     },
@@ -690,7 +693,12 @@ export function AgendaPage() {
         description="Reservas visibles únicamente para tu barbería y el barbero asignado."
       />
       <label className="date-filter">
-        Fecha <input type="date" value={date} onChange={(event) => setDate(event.target.value)} />
+        Fecha{' '}
+        <input
+          type="date"
+          value={date}
+          onChange={(event) => setSearchParams({ date: event.target.value })}
+        />
       </label>
       <section className="agenda-list">
         {appointments.data?.map((appointment) => (
@@ -734,6 +742,14 @@ export function AgendaPage() {
                 >
                   Cancelar
                 </button>
+              )}
+              {appointment.status === 'attended' && canManage && (
+                <NavLink
+                  className="button button--small button--primary"
+                  to={`/admin/pos?appointment=${appointment.id}`}
+                >
+                  Cobrar
+                </NavLink>
               )}
             </div>
           </article>
