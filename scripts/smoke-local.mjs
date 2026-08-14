@@ -51,15 +51,47 @@ const { error: authError } = await adminClient.auth.signInWithPassword({
 });
 if (authError) throw authError;
 
-const [memberships, services, barbers, products, paymentMethods] = await Promise.all([
-  adminClient.from('barberia_memberships').select('barberia_id,role'),
-  adminClient.from('services').select('id'),
-  adminClient.from('barbers').select('id'),
-  adminClient.from('products').select('id'),
-  adminClient.from('payment_methods').select('id,code'),
-]);
+const today = new Intl.DateTimeFormat('en-CA', {
+  timeZone: tenant.timezone,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+}).format(new Date());
+
+const [memberships, services, barbers, products, paymentMethods, dashboard, report, salesHistory] =
+  await Promise.all([
+    adminClient.from('barberia_memberships').select('barberia_id,role'),
+    adminClient.from('services').select('id'),
+    adminClient.from('barbers').select('id'),
+    adminClient.from('products').select('id'),
+    adminClient.from('payment_methods').select('id,code'),
+    adminClient.rpc('get_dashboard_metrics', { p_barberia_id: tenant.id }),
+    adminClient.rpc('get_business_report', {
+      p_barberia_id: tenant.id,
+      p_from: today,
+      p_to: today,
+    }),
+    adminClient.rpc('get_sales_history', {
+      p_barberia_id: tenant.id,
+      p_from: today,
+      p_to: today,
+      p_search: null,
+      p_customer_id: null,
+      p_barber_id: null,
+      p_payment_method_id: null,
+      p_page: 1,
+      p_page_size: 20,
+    }),
+  ]);
 const dataError =
-  memberships.error || services.error || barbers.error || products.error || paymentMethods.error;
+  memberships.error ||
+  services.error ||
+  barbers.error ||
+  products.error ||
+  paymentMethods.error ||
+  dashboard.error ||
+  report.error ||
+  salesHistory.error;
 if (dataError) throw dataError;
 if (
   memberships.data.length !== 2 ||
@@ -71,8 +103,18 @@ if (
 ) {
   throw new Error('RLS no devolvió el alcance esperado para el administrador demo');
 }
+if (
+  dashboard.data?.timezone !== tenant.timezone ||
+  Number(dashboard.data?.sales_total) !== 52_000 ||
+  Number(report.data?.sales?.total) !== 52_000 ||
+  Number(report.data?.sales?.services_sold) !== 1 ||
+  Number(report.data?.sales?.products_sold) !== 1 ||
+  Number(salesHistory.data?.total) !== 1
+) {
+  throw new Error('Los reportes locales no coinciden con los snapshots financieros del seed');
+}
 
 await adminClient.auth.signOut();
 console.log(
-  `Smoke local OK: tenant público, ${slots.length} slots, ${services.data.length} servicios, ${barbers.data.length} barberos, ${products.data.length} productos y ${paymentMethods.data.length} métodos de pago aislados.`,
+  `Smoke local OK: tenant público, ${slots.length} slots, ${services.data.length} servicios, ${barbers.data.length} barberos, ${products.data.length} productos, ${paymentMethods.data.length} métodos de pago y reportes financieros aislados.`,
 );
