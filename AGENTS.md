@@ -1,0 +1,56 @@
+# Proyecto Barberías — instrucciones del repositorio
+
+## Arquitectura
+
+- Aplicación única React + Vite + TypeScript, con sitio público, reserva y panel administrativo.
+- Backend independiente en Supabase: PostgreSQL, Auth, Row Level Security, Edge Functions y Storage.
+- SaaS multi-tenant: toda fila de negocio debe llevar `barberia_id`; el frontend nunca es la autoridad de aislamiento.
+- Templates públicos `urban`, `classic` y `modern` consumen el mismo contrato de datos.
+- Plataforma Chorizos es solo una fuente de patrones reutilizables. No modificar su repositorio, base de datos ni contratos.
+
+## Git e integración
+
+- Rama productiva: `main`.
+- Trabajar en ramas `agent/<descripcion>`, con commits acotados y PR hacia `main`.
+- No hacer force push a `main` ni fusionar con checks requeridos fallando.
+
+## Instalación y validación
+
+```powershell
+npm ci
+npm run format:check
+npm run lint
+npm run typecheck
+npm run test
+npm run build
+npm run supabase:start
+npm run db:lint
+npm run db:test
+```
+
+- Node.js mínimo: 20.19.
+- Las pruebas SQL requieren Docker Desktop en ejecución.
+- Ejecutar las validaciones frontend y SQL antes de cada PR.
+
+## Supabase y seguridad
+
+- El proyecto Supabase de Barberías debe ser independiente del proyecto de Chorizos.
+- Nunca exponer `SUPABASE_SERVICE_ROLE_KEY` ni otros secretos con prefijo `VITE_`.
+- Toda tabla tenant-scoped debe tener RLS, índices iniciados por `barberia_id` y relaciones compuestas que impidan referencias cruzadas.
+- Las reservas públicas solo escriben mediante una Edge Function y una función SQL transaccional.
+- Cada cambio de autorización debe probar Barbería A contra Barbería B con usuarios y roles distintos.
+- No borrar ni resetear bases remotas. `supabase db reset` solo se permite contra el entorno local explícito.
+
+## Despliegue
+
+- Frontend: proveedor por confirmar mediante evidencia del repositorio/servicio. No asumir Netlify hasta configurarlo.
+- Backend: migraciones con `supabase db push` y Edge Functions con `supabase functions deploy`, únicamente contra el proyecto enlazado de Barberías.
+- Verificar el project ref antes de cualquier despliegue remoto y compararlo con la configuración documentada.
+- Smoke test mínimo: resolver tenant por host, iniciar sesión, comprobar aislamiento, consultar slots y crear una reserva idempotente.
+
+## Rollback
+
+- Frontend: redeplegar el artefacto/commit anterior conocido.
+- Migraciones: usar migraciones compensatorias compatibles; nunca editar una migración ya aplicada ni ejecutar resets remotos.
+- Edge Functions: redeplegar la versión del commit anterior.
+
