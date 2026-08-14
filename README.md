@@ -7,4 +7,3 @@ La implementación se construye de forma independiente a Plataforma Chorizos. So
 ## Estado
 
 Fundación en desarrollo. Consulte `AGENTS.md` para arquitectura, validaciones y reglas de seguridad.
-

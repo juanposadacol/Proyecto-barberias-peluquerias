@@ -53,4 +53,3 @@ npm run db:test
 - Frontend: redeplegar el artefacto/commit anterior conocido.
 - Migraciones: usar migraciones compensatorias compatibles; nunca editar una migración ya aplicada ni ejecutar resets remotos.
 - Edge Functions: redeplegar la versión del commit anterior.
-
