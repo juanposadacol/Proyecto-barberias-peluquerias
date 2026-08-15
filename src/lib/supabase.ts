@@ -16,9 +16,16 @@ export const supabase = createClient(
   },
 );
 
+/**
+ * Host con el que se resuelve la barbería.
+ *
+ * `VITE_DEV_HOSTNAME` sólo se honra en desarrollo. Si se respetara también en
+ * producción, esa variable filtrada al build serviría la misma barbería en todos
+ * los dominios y rompería el aislamiento entre tenants.
+ */
 export function tenantHostname(): string {
-  return (
-    import.meta.env.VITE_DEV_HOSTNAME?.trim().toLowerCase() ||
-    window.location.hostname.toLowerCase()
-  );
+  const override = import.meta.env.DEV
+    ? import.meta.env.VITE_DEV_HOSTNAME?.trim().toLowerCase()
+    : '';
+  return override || window.location.hostname.toLowerCase();
 }
