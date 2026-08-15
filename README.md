@@ -61,6 +61,12 @@ Las definiciones autoritativas de métricas, clientes nuevos/recurrentes y atrib
 
 La arquitectura de los tres templates públicos, la personalización por barbería y el flujo de puesta en marcha están documentados en [`docs/templates-y-onboarding.md`](./docs/templates-y-onboarding.md).
 
+El despliegue, el alta de una barbería nueva, la lista de comprobación y las garantías de aislamiento están en [`docs/produccion-y-operacion.md`](./docs/produccion-y-operacion.md).
+
+```powershell
+npm run e2e:local   # ciclo de vida completo de una barbería nueva
+```
+
 Si el entorno no puede ejecutar Docker, `npm run db:test:pg` aplica las migraciones y las pruebas pgTAP contra un PostgreSQL local usando `scripts/local-pg-harness.sql`. Es un respaldo de desarrollo: la validación oficial sigue siendo `npm run db:test`.
 
 ## Supabase remoto
