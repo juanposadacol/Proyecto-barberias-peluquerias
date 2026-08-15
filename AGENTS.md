@@ -49,6 +49,8 @@ npm run smoke:local
 - Las reservas públicas solo escriben mediante una Edge Function y una función SQL transaccional.
 - Cada cambio de autorización debe probar Barbería A contra Barbería B con usuarios y roles distintos.
 - Toda función usada dentro de un `check` debe ser inmutable y tener `execute` concedido a los roles que escriben en la tabla; de lo contrario el `update` falla en tiempo de ejecución.
+- `supabase/tests/006_cross_tenant_matrix_test.sql` recorre dinámicamente todas las tablas con `barberia_id`: una tabla nueva queda cubierta sin tocar la prueba, y falla si su RLS no aísla.
+- `VITE_DEV_HOSTNAME` sólo puede honrarse en desarrollo: en producción serviría el mismo tenant en todos los dominios.
 - No borrar ni resetear bases remotas. `supabase db reset` solo se permite contra el entorno local explícito.
 
 ## Despliegue

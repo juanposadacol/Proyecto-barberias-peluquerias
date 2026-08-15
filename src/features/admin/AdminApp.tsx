@@ -10,6 +10,7 @@ import {
   Rocket,
   Scissors,
   Settings,
+  ShieldCheck,
   ShoppingCart,
   ReceiptText,
   Users,
@@ -20,6 +21,7 @@ import { NavLink, Navigate, Outlet, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { StatePanel } from '../../components/StatePanel';
 import { formatMoney, formatTime, localDateInput } from '../../lib/format';
+import { appointmentStatusText } from '../../lib/labels';
 import { isSupabaseConfigured, supabase } from '../../lib/supabase';
 import type { AdminBarber, AdminService, Appointment, TenantMembership } from '../../types/domain';
 import { useAuth } from '../auth/AuthProvider';
@@ -30,6 +32,7 @@ import {
   useAdminContext,
 } from './adminContext';
 import { NewBarberiaForm } from './NewBarberiaForm';
+import { ListState } from './ListState';
 import { PageHeader } from './PageHeader';
 
 const navigation = [
@@ -42,6 +45,7 @@ const navigation = [
   { to: '/admin/servicios', label: 'Servicios', icon: Scissors },
   { to: '/admin/barberos', label: 'Barberos', icon: Users },
   { to: '/admin/horarios', label: 'Horarios', icon: Clock3 },
+  { to: '/admin/equipo', label: 'Equipo', icon: ShieldCheck, requiresManage: true },
   { to: '/admin/configuracion', label: 'Configuración', icon: Settings, requiresManage: true },
   { to: '/admin/puesta-en-marcha', label: 'Puesta en marcha', icon: Rocket, requiresManage: true },
 ];
@@ -353,28 +357,40 @@ export function ServicesPage() {
           </button>
         </form>
       )}
-      <section className="admin-list">
-        {services.data?.map((service) => (
-          <article className="admin-row" key={service.id}>
-            <span className={service.is_active ? 'status-dot status-dot--active' : 'status-dot'} />
-            <div>
-              <strong>{service.name}</strong>
-              <small>{service.description || 'Sin descripción'}</small>
-            </div>
-            <span>{service.duration_minutes} min</span>
-            <strong>{formatMoney(service.price, membership.barberias.currency)}</strong>
-            {canManage && (
-              <button
-                className="button button--small"
-                type="button"
-                onClick={() => void toggle(service)}
-              >
-                {service.is_active ? 'Ocultar' : 'Publicar'}
-              </button>
-            )}
-          </article>
-        ))}
-      </section>
+      <ListState
+        isLoading={services.isLoading}
+        isError={services.isError}
+        isEmpty={services.data?.length === 0}
+        onRetry={() => void services.refetch()}
+        icon={Scissors}
+        emptyTitle="Todavía no tienes servicios"
+        emptyHint="Agrega al menos un servicio con su precio y duración: sin esto tus clientes no pueden reservar."
+      >
+        <section className="admin-list">
+          {services.data?.map((service) => (
+            <article className="admin-row" key={service.id}>
+              <span
+                className={service.is_active ? 'status-dot status-dot--active' : 'status-dot'}
+              />
+              <div>
+                <strong>{service.name}</strong>
+                <small>{service.description || 'Sin descripción'}</small>
+              </div>
+              <span>{service.duration_minutes} min</span>
+              <strong>{formatMoney(service.price, membership.barberias.currency)}</strong>
+              {canManage && (
+                <button
+                  className="button button--small"
+                  type="button"
+                  onClick={() => void toggle(service)}
+                >
+                  {service.is_active ? 'Ocultar' : 'Publicar'}
+                </button>
+              )}
+            </article>
+          ))}
+        </section>
+      </ListState>
     </main>
   );
 }
@@ -492,30 +508,40 @@ export function BarbersPage() {
           </button>
         </form>
       )}
-      <section className="profile-grid">
-        {barbers.data?.map((barber) => (
-          <article className="admin-card profile-card" key={barber.id}>
-            <span className="profile-avatar">{barber.name[0]}</span>
-            <div>
-              <h2>{barber.name}</h2>
-              <strong>{barber.specialty || 'Barbero'}</strong>
-              <p>{barber.bio || 'Sin biografía.'}</p>
-            </div>
-            <span className={barber.is_active ? 'badge badge--active' : 'badge'}>
-              {barber.is_active ? 'Activo' : 'Oculto'}
-            </span>
-            {canManage && (
-              <button
-                className="button button--small"
-                type="button"
-                onClick={() => void toggle(barber)}
-              >
-                {barber.is_active ? 'Desactivar' : 'Activar'}
-              </button>
-            )}
-          </article>
-        ))}
-      </section>
+      <ListState
+        isLoading={barbers.isLoading}
+        isError={barbers.isError}
+        isEmpty={barbers.data?.length === 0}
+        onRetry={() => void barbers.refetch()}
+        icon={Users}
+        emptyTitle="Todavía no tienes barberos"
+        emptyHint="Agrega a las personas que atienden. Al crearlas heredan tus servicios y horarios actuales."
+      >
+        <section className="profile-grid">
+          {barbers.data?.map((barber) => (
+            <article className="admin-card profile-card" key={barber.id}>
+              <span className="profile-avatar">{barber.name[0]}</span>
+              <div>
+                <h2>{barber.name}</h2>
+                <strong>{barber.specialty || 'Barbero'}</strong>
+                <p>{barber.bio || 'Sin biografía.'}</p>
+              </div>
+              <span className={barber.is_active ? 'badge badge--active' : 'badge'}>
+                {barber.is_active ? 'Activo' : 'Oculto'}
+              </span>
+              {canManage && (
+                <button
+                  className="button button--small"
+                  type="button"
+                  onClick={() => void toggle(barber)}
+                >
+                  {barber.is_active ? 'Desactivar' : 'Activar'}
+                </button>
+              )}
+            </article>
+          ))}
+        </section>
+      </ListState>
     </main>
   );
 }
@@ -582,37 +608,47 @@ export function HoursPage() {
           Completar semana
         </button>
       )}
-      <section className="admin-card hours-table">
-        {hours.data?.map((hour) => (
-          <div key={hour.id}>
-            <strong>{weekdayNames[hour.weekday]}</strong>
-            <input
-              aria-label={`Apertura ${weekdayNames[hour.weekday]}`}
-              defaultValue={hour.opens_at.slice(0, 5)}
-              disabled={!canManage}
-              type="time"
-              onBlur={(event) => void save(hour, { opens_at: event.target.value })}
-            />
-            <span>hasta</span>
-            <input
-              aria-label={`Cierre ${weekdayNames[hour.weekday]}`}
-              defaultValue={hour.closes_at.slice(0, 5)}
-              disabled={!canManage}
-              type="time"
-              onBlur={(event) => void save(hour, { closes_at: event.target.value })}
-            />
-            {canManage && (
-              <button
-                className="button button--small"
-                type="button"
-                onClick={() => void save(hour, { is_active: !hour.is_active })}
-              >
-                {hour.is_active ? 'Abierto' : 'Cerrado'}
-              </button>
-            )}
-          </div>
-        ))}
-      </section>
+      <ListState
+        isLoading={hours.isLoading}
+        isError={hours.isError}
+        isEmpty={hours.data?.length === 0}
+        onRetry={() => void hours.refetch()}
+        icon={Clock3}
+        emptyTitle="Todavía no defines tu jornada"
+        emptyHint="Usa «Completar semana» para crear los siete días y ajusta después cada uno."
+      >
+        <section className="admin-card hours-table">
+          {hours.data?.map((hour) => (
+            <div key={hour.id}>
+              <strong>{weekdayNames[hour.weekday]}</strong>
+              <input
+                aria-label={`Apertura ${weekdayNames[hour.weekday]}`}
+                defaultValue={hour.opens_at.slice(0, 5)}
+                disabled={!canManage}
+                type="time"
+                onBlur={(event) => void save(hour, { opens_at: event.target.value })}
+              />
+              <span>hasta</span>
+              <input
+                aria-label={`Cierre ${weekdayNames[hour.weekday]}`}
+                defaultValue={hour.closes_at.slice(0, 5)}
+                disabled={!canManage}
+                type="time"
+                onBlur={(event) => void save(hour, { closes_at: event.target.value })}
+              />
+              {canManage && (
+                <button
+                  className="button button--small"
+                  type="button"
+                  onClick={() => void save(hour, { is_active: !hour.is_active })}
+                >
+                  {hour.is_active ? 'Abierto' : 'Cerrado'}
+                </button>
+              )}
+            </div>
+          ))}
+        </section>
+      </ListState>
       <p className="admin-note">
         Los horarios individuales de cada barbero nunca pueden ampliar la jornada general; solo
         restringirla.
@@ -682,7 +718,9 @@ export function AgendaPage() {
               </span>
               <small>{appointment.customer_phone_snapshot}</small>
             </div>
-            <span className={`badge badge--${appointment.status}`}>{appointment.status}</span>
+            <span className={`badge badge--${appointment.status}`}>
+              {appointmentStatusText(appointment.status)}
+            </span>
             <strong>
               {formatMoney(appointment.price_snapshot, membership.barberias.currency)}
             </strong>

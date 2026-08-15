@@ -5,6 +5,7 @@ import { useOutletContext, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { StatePanel } from '../../components/StatePanel';
 import { formatMoney, formatTime } from '../../lib/format';
+import { appointmentStatusText, saleStatusText } from '../../lib/labels';
 import { supabase } from '../../lib/supabase';
 import type { Appointment, TenantMembership } from '../../types/domain';
 import { buildSaleItems, calculateSalePreview } from '../pos/pos';
@@ -319,7 +320,7 @@ export function PosPage() {
           </div>
           <div>
             <span className={`badge badge--${linkedAppointment.status}`}>
-              {linkedAppointment.status}
+              {appointmentStatusText(linkedAppointment.status)}
             </span>
             <strong>
               {formatMoney(linkedAppointment.price_snapshot, membership.barberias.currency)}
@@ -604,7 +605,7 @@ export function PosPage() {
                 </small>
               </div>
               <span>{formatTime(row.sold_at, membership.barberias.timezone)}</span>
-              <span className={`badge badge--${row.status}`}>{row.status}</span>
+              <span className={`badge badge--${row.status}`}>{saleStatusText(row.status)}</span>
               <strong>{formatMoney(row.total_amount, membership.barberias.currency)}</strong>
             </article>
           ))}
