@@ -63,10 +63,4 @@ export function percentageWidth(value: number, maximum: number): string {
   return `${Math.max(4, Math.min(100, Math.round((value / maximum) * 100)))}%`;
 }
 
-export const appointmentStatusLabel: Record<string, string> = {
-  pending: 'Pendiente',
-  confirmed: 'Confirmada',
-  attended: 'Atendida',
-  cancelled: 'Cancelada',
-  no_show: 'No asistió',
-};
+export { appointmentStatusLabel } from '../../lib/labels';

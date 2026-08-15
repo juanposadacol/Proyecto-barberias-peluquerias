@@ -1884,3 +1884,19 @@ label small,
     justify-self: start;
   }
 }
+
+/* Etapa 8: confirmación en dos pasos para acciones destructivas. */
+.confirm-group {
+  align-items: center;
+  background: #fff5f4;
+  border: 1px solid #f0c9c4;
+  border-radius: 0.6rem;
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.4rem 0.6rem;
+}
+.confirm-group__question {
+  font-size: 0.82rem;
+  font-weight: 600;
+}

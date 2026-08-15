@@ -6,12 +6,8 @@ import { toast } from 'sonner';
 import { StatePanel } from '../../components/StatePanel';
 import { formatMoney, formatTime } from '../../lib/format';
 import { supabase } from '../../lib/supabase';
-import {
-  appointmentStatusLabel,
-  percentageWidth,
-  reportPeriod,
-  type ReportPreset,
-} from '../reporting/reporting';
+import { percentageWidth, reportPeriod, type ReportPreset } from '../reporting/reporting';
+import { appointmentStatusText } from '../../lib/labels';
 import { useAdminContext } from './adminContext';
 import { PageHeader } from './PageHeader';
 
@@ -357,7 +353,7 @@ export function DashboardPage() {
                 </div>
                 <span>{appointment.barber}</span>
                 <span className={`badge badge--${appointment.status}`}>
-                  {appointmentStatusLabel[appointment.status]}
+                  {appointmentStatusText(appointment.status)}
                 </span>
               </article>
             ))}
@@ -638,7 +634,7 @@ export function CustomerDetailPage() {
                   <span>
                     {event.barber ?? 'Sin barbero'}
                     {event.appointment_status
-                      ? ` · ${appointmentStatusLabel[event.appointment_status]}`
+                      ? ` · ${appointmentStatusText(event.appointment_status)}`
                       : ''}
                   </span>
                   {event.items.length > 0 && (

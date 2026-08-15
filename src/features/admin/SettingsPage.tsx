@@ -5,6 +5,8 @@ import { toast } from 'sonner';
 import type { TemplateCode, TenantMedia } from '../../types/domain';
 import { COLOR_PRESETS, contrastRatio, resolveThemeColors } from '../tenant/theme';
 import { TEMPLATE_LABELS } from '../tenant/templates/registry';
+import { ConfirmButton } from '../../components/ConfirmButton';
+import { domainStatusText, mediaKindText } from '../../lib/labels';
 import { useAdminContext } from './adminContext';
 import { PageHeader } from './PageHeader';
 import { publicationSummary } from './onboarding';
@@ -738,17 +740,17 @@ export function SettingsPage() {
                 <li key={item.id} className="admin-card media-card">
                   <img src={item.public_url} alt={item.alt_text ?? ''} loading="lazy" />
                   <div>
-                    <strong>{item.kind}</strong>
+                    <strong>{mediaKindText(item.kind)}</strong>
                     <small>{item.alt_text || 'Sin texto alternativo'}</small>
                   </div>
                   {canManage && (
-                    <button
-                      className="button button--small button--danger"
-                      type="button"
-                      onClick={() => deleteMedia.mutate(item.id)}
+                    <ConfirmButton
+                      onConfirm={() => deleteMedia.mutate(item.id)}
+                      disabled={deleteMedia.isPending}
+                      confirmLabel="¿Eliminar esta fotografía?"
                     >
                       <Trash2 size={15} aria-hidden="true" /> Quitar
-                    </button>
+                    </ConfirmButton>
                   )}
                 </li>
               ))}
@@ -879,7 +881,9 @@ export function SettingsPage() {
                 <li key={domain.id}>
                   <Globe size={16} aria-hidden="true" />
                   <code>{domain.hostname}</code>
-                  <span className={`badge badge--${domain.status}`}>{domain.status}</span>
+                  <span className={`badge badge--${domain.status}`}>
+                    {domainStatusText(domain.status)}
+                  </span>
                   <small>{domain.kind === 'custom' ? 'Dominio propio' : 'Subdominio'}</small>
                   {domain.is_primary && <small className="badge badge--active">Principal</small>}
                 </li>

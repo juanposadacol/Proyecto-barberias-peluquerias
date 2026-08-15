@@ -1,5 +1,11 @@
 import { supabase } from '../../lib/supabase';
-import type { ColorPreset, OnboardingState, TemplateCode, TenantMedia } from '../../types/domain';
+import type {
+  ColorPreset,
+  MembershipRole,
+  OnboardingState,
+  TemplateCode,
+  TenantMedia,
+} from '../../types/domain';
 
 export interface TenantSettingsRow {
   barberia_id: string;
@@ -199,4 +205,45 @@ export async function provisionBarberia(input: {
   });
   if (error) throw error;
   return data as { barberia_id: string; slug: string; hostname: string };
+}
+
+export interface BarberiaAccessRow {
+  membership_id: string;
+  profile_id: string;
+  full_name: string;
+  email: string;
+  role: MembershipRole;
+  is_active: boolean;
+  created_at: string;
+}
+
+export async function listAccess(barberiaId: string): Promise<BarberiaAccessRow[]> {
+  const { data, error } = await supabase.rpc('list_barberia_access', {
+    p_barberia_id: barberiaId,
+  });
+  if (error) throw error;
+  return (data ?? []) as BarberiaAccessRow[];
+}
+
+export async function grantAccess(input: {
+  barberiaId: string;
+  email: string;
+  role: MembershipRole;
+}) {
+  const { data, error } = await supabase.rpc('grant_barberia_access', {
+    p_barberia_id: input.barberiaId,
+    p_email: input.email,
+    p_role: input.role,
+  });
+  if (error) throw error;
+  return data as { membership_id: string; profile_id: string; reactivated: boolean };
+}
+
+export async function revokeAccess(barberiaId: string, membershipId: string) {
+  const { data, error } = await supabase.rpc('revoke_barberia_access', {
+    p_barberia_id: barberiaId,
+    p_membership_id: membershipId,
+  });
+  if (error) throw error;
+  return data as { membership_id: string; is_active: boolean };
 }
